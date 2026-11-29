@@ -16,7 +16,7 @@ node demo/demo-resync.mjs    # two codes repair a drifted counter (and a DoS)
 npm test                     # 15 checks against RFC 4226 + RFC 6238 vectors
 ```
 
-Then open **[demo/demo.html](demo/demo.html)** for the two-device page, or
+Then open **[demo/demo.html](demo/demo.html)** for the two-device page with the server / resync panel, or
 **[demo/step-calculator.html](demo/step-calculator.html)** for the six-step walkthrough
 (arrow keys to advance). Or double-click `run-demo.cmd` on Windows.
 
@@ -195,7 +195,7 @@ demo/demo-step.mjs      one code, every intermediate value, annotated
 demo/demo-counter.mjs   10 codes checked against RFC 4226 Appendix D
 demo/demo-window.mjs    server simulation: used / stale / skipped / too-far codes
 demo/demo-resync.mjs    RFC 4226 §7.4 resync - and the counter-exhaustion DoS it enables
-demo/demo.html          browser demo: two devices, shared secret, live TOTP
+demo/demo.html          browser demo: two devices, server verification, two-code resync, live TOTP
 demo/step-calculator.html  six-step visual trace of one code; keyboard-driven, for projecting
 demo/DEMO-SCRIPT.md     what to say, in what order, with timings
 tests/test-otp.mjs      15 checks: RFC 4226, RFC 6238, encodings, window logic

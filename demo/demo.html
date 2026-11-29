@@ -15,6 +15,7 @@
     --accent: #4ea1ff;
     --good: #3ddc97;
     --warn: #f0b429;
+    --bad: #ff7a7a;
     --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
@@ -58,7 +59,6 @@
     font-family: var(--mono); font-size: 46px; letter-spacing: 0.12em;
     line-height: 1.1; margin: 6px 0 4px; color: var(--text);
   }
-  .code small { font-size: 15px; letter-spacing: 0; color: var(--muted); }
   .sub { color: var(--muted); font-size: 13px; font-family: var(--mono); }
 
   .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
@@ -71,18 +71,39 @@
   button.primary { background: #12365c; border-color: #1e5a91; }
   button.primary:hover { background: #17457a; }
   button.step { min-width: 38px; font-family: var(--mono); }
+  button:disabled { opacity: .4; cursor: default; }
+  button:disabled:hover { background: #1b2634; border-color: var(--line); }
 
   .agree {
     margin-top: 14px; font-size: 13px; display: flex; gap: 8px; align-items: center;
     color: var(--muted); min-height: 20px;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: 0 0 auto; }
   .dot.ok { background: var(--good); }
 
   .wide { margin-top: 16px; }
-  .totp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .totp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .bar { height: 6px; background: #1b2634; border-radius: 99px; overflow: hidden; margin-top: 14px; }
   .bar > i { display: block; height: 100%; background: var(--accent); width: 100%; }
+
+  /* server panel */
+  .srv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .srv-head h2 { margin: 0; }
+  .srv-state b { color: var(--text); font-weight: 700; }
+  .srv-grid { display: grid; grid-template-columns: 250px 1fr; gap: 18px; margin-top: 14px; }
+  @media (max-width: 760px) { .srv-grid { grid-template-columns: 1fr; } }
+  .srv-actions { display: flex; flex-direction: column; gap: 8px; }
+  .srv-actions button { text-align: left; }
+  .srv-log {
+    background: #0a1119; border: 1px solid #1a2836; border-radius: 10px;
+    padding: 10px 12px; font-family: var(--mono); font-size: 12.5px;
+    line-height: 1.75; min-height: 148px;
+  }
+  .srv-log div { white-space: pre-wrap; }
+  .srv-log .ok { color: var(--good); }
+  .srv-log .bad { color: var(--bad); }
+  .srv-log .info { color: var(--muted); }
+  .srv-log .idle { color: #55636f; }
 
   .note {
     margin-top: 22px; padding: 14px 16px; border-left: 3px solid var(--warn);
@@ -97,8 +118,9 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>One secret, two devices, no communication</h1>
-    <p>Both cards below hold the same key and run the same standard algorithm locally. Nothing is sent anywhere.</p>
+    <h1>One secret, two devices, one honest server</h1>
+    <p>Both cards compute locally from the same key. The server panel checks their codes — and shows how a
+       drifting counter is repaired with two consecutive codes.</p>
   </header>
 
   <div class="keybar">
@@ -116,7 +138,7 @@
         <button class="step" id="minusA" title="counter - 1">-</button>
         <button class="step" id="plusA" title="counter + 1">+</button>
         <button class="primary" id="useA">Use code &rarr; +1</button>
-        <button id="reset">Reset</button>
+        <button id="reset">Reset devices</button>
       </div>
     </section>
 
@@ -131,6 +153,25 @@
       </div>
     </section>
   </div>
+
+  <section class="card wide" id="serverCard">
+    <div class="srv-head">
+      <h2>Server &middot; verification and resync</h2>
+      <div class="sub srv-state">
+        last accepted: <b id="srvLast">none</b> &middot; window <b id="srvWin">10</b>
+        &middot; resync window <b id="srvRWin">200</b>
+      </div>
+    </div>
+    <div class="srv-grid">
+      <div class="srv-actions">
+        <button class="primary" id="sendOne">Send one code (A)</button>
+        <button id="sendTwo">Send two codes (A, A+1)</button>
+        <button id="swap">Simulate device swap (+40)</button>
+        <button id="srvReset">Reset server</button>
+      </div>
+      <div class="srv-log" id="srvLog"></div>
+    </div>
+  </section>
 
   <section class="card wide">
     <div class="totp-head">
@@ -158,6 +199,8 @@
 <script>
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const PERIOD = 30;
+const VERIFY_WINDOW = 10;
+const RESYNC_WINDOW = 100;
 
 const $ = (id) => document.getElementById(id);
 
@@ -200,11 +243,50 @@ async function hotp(keyBytes, counter, digits = 6) {
   return String(binary % 10 ** digits).padStart(digits, "0");
 }
 
+/* ---------- server model ---------- */
+
+async function verifyCode(keyBytes, code, lastAccepted, window = VERIFY_WINDOW) {
+  for (let c = Math.max(0, lastAccepted + 1); c <= lastAccepted + window; c++) {
+    if ((await hotp(keyBytes, c)) === String(code)) return c;
+  }
+  return null;
+}
+
+/** RFC 4226 7.4: find the consecutive pair, adopt the counter after it. */
+async function resyncCodes(keyBytes, c1, c2, lastAccepted, window = RESYNC_WINDOW) {
+  const start = Math.max(0, lastAccepted + 1);
+  const codes = [];
+  for (let c = start; c <= lastAccepted + window; c++) codes.push(await hotp(keyBytes, c));
+  for (let i = 0; i < codes.length - 1; i++) {
+    if (codes[i] === String(c1) && codes[i + 1] === String(c2)) return start + i + 1;
+  }
+  return null;
+}
+
+const SERVER = { last: -1 };
 const state = { keyBytes: null, a: 0, b: 0, totp: "", totpCounter: -1 };
+const events = [];
 
 function setText(el, text) { el.textContent = text; }
-
 function fmt(code) { return code.slice(0, 3) + " " + code.slice(3); }
+
+function log(text, tone = "info") {
+  events.unshift({ text, tone });
+  if (events.length > 6) events.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const box = $("srvLog");
+  if (!events.length) {
+    box.innerHTML = '<div class="idle">Simulate device swap  ->  Send one code (rejected)' +
+      "\n->  Send two codes (resynced).  Counter 0 is accepted as-is.</div>";
+    return;
+  }
+  box.innerHTML = events.map((e) => '<div class="' + e.tone + '">' + e.text + "</div>").join("");
+}
+
+/* ---------- rendering ---------- */
 
 async function refresh() {
   try {
@@ -238,6 +320,10 @@ async function refresh() {
       : "Different counters -> different codes. Same key, but one device moved ahead: this is counter drift."
   );
 
+  setText($("srvLast"), SERVER.last < 0 ? "none" : String(SERVER.last));
+  setText($("srvWin"), String(VERIFY_WINDOW));
+  setText($("srvRWin"), String(RESYNC_WINDOW));
+
   await tickTotp();
 }
 
@@ -258,19 +344,82 @@ async function tickTotp() {
 
 const clamp = (n) => (n < 0 ? 0 : n);
 
+/* ---------- device controls ---------- */
+
 $("plusA").onclick = async () => { state.a++; await refresh(); };
 $("minusA").onclick = async () => { state.a = clamp(state.a - 1); await refresh(); };
 $("plusB").onclick = async () => { state.b++; await refresh(); };
 $("minusB").onclick = async () => { state.b = clamp(state.b - 1); await refresh(); };
 $("useA").onclick = async () => { state.a++; await refresh(); };
 $("useB").onclick = async () => { state.b++; await refresh(); };
-$("reset").onclick = async () => { state.a = 0; state.b = 0; await refresh(); };
+
+$("reset").onclick = async () => {
+  state.a = 0; state.b = 0;
+  await refresh();
+};
+
+/* ---------- server controls ---------- */
+
+$("sendOne").onclick = async () => {
+  if (!state.keyBytes) return;
+  const counter = state.a;
+  const code = await hotp(state.keyBytes, counter);
+  const hit = await verifyCode(state.keyBytes, code, SERVER.last);
+  if (hit !== null) {
+    SERVER.last = hit;
+    log("SEND 1   counter " + counter + "   " + code + "   ->   ACCEPT", "ok");
+  } else {
+    log("SEND 1   counter " + counter + "   " + code + "   ->   REJECT  (outside window " +
+        VERIFY_WINDOW + ", server at " + (SERVER.last < 0 ? "none" : SERVER.last) + ")", "bad");
+  }
+  state.a = counter + 1;   // a real HOTP client advances on every generation
+  await refresh();
+};
+
+$("sendTwo").onclick = async () => {
+  if (!state.keyBytes) return;
+  const counter = state.a;
+  const c1 = await hotp(state.keyBytes, counter);
+  const c2 = await hotp(state.keyBytes, counter + 1);
+  const hit = await resyncCodes(state.keyBytes, c1, c2, SERVER.last);
+  if (hit !== null) {
+    SERVER.last = hit;
+    state.a = hit + 1;     // both codes are consumed
+    log("SEND 2   counters " + counter + "," + (counter + 1) + "   " + c1 + " + " + c2 +
+        "   ->   RESYNC: server now at " + hit, "ok");
+  } else {
+    log("SEND 2   counters " + counter + "," + (counter + 1) + "   " + c1 + " + " + c2 +
+        "   ->   REFUSED  (no pair within " + RESYNC_WINDOW + ")", "bad");
+    state.a = counter + 2; // both codes were still consumed client-side
+  }
+  await refresh();
+};
+
+$("swap").onclick = async () => {
+  const base = SERVER.last < 0 ? 0 : SERVER.last + 1;
+  state.a = base + 40;
+  log("Device replaced - this device is now at counter " + state.a, "info");
+  await refresh();
+};
+
+$("srvReset").onclick = async () => {
+  SERVER.last = -1;
+  state.a = 0;
+  state.b = 0;
+  events.length = 0;
+  log("Server reset - nothing accepted yet, both devices at counter 0.", "info");
+  await refresh();
+};
+
+/* ---------- key input ---------- */
 
 let t = null;
 $("key").addEventListener("input", () => {
   clearTimeout(t);
   t = setTimeout(refresh, 140);
 });
+
+renderLog();
 
 if (!crypto.subtle) {
   document.querySelector(".note").innerHTML =
