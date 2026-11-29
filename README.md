@@ -12,10 +12,13 @@ The key used everywhere in this repo is the **published RFC 4226 test vector**
 node demo/demo-step.mjs      # one passcode, every intermediate value
 node demo/demo-counter.mjs   # 10 codes, checked against the RFC
 node demo/demo-window.mjs    # how a server accepts / rejects them
+node demo/demo-resync.mjs    # two codes repair a drifted counter (and a DoS)
 npm test                     # 15 checks against RFC 4226 + RFC 6238 vectors
 ```
 
-Then open **[demo/demo.html](demo/demo.html)** in a browser (or double-click `run-demo.cmd` on Windows).
+Then open **[demo/demo.html](demo/demo.html)** for the two-device page, or
+**[demo/step-calculator.html](demo/step-calculator.html)** for the six-step walkthrough
+(arrow keys to advance). Or double-click `run-demo.cmd` on Windows.
 
 ![The browser demo: two devices with the same secret produce the same code, and a TOTP card driven by the clock](docs/demo.png)
 
@@ -191,7 +194,9 @@ demo/otp.mjs            HOTP + TOTP + a verifier; Node built-ins only
 demo/demo-step.mjs      one code, every intermediate value, annotated
 demo/demo-counter.mjs   10 codes checked against RFC 4226 Appendix D
 demo/demo-window.mjs    server simulation: used / stale / skipped / too-far codes
+demo/demo-resync.mjs    RFC 4226 §7.4 resync - and the counter-exhaustion DoS it enables
 demo/demo.html          browser demo: two devices, shared secret, live TOTP
+demo/step-calculator.html  six-step visual trace of one code; keyboard-driven, for projecting
 demo/DEMO-SCRIPT.md     what to say, in what order, with timings
 tests/test-otp.mjs      15 checks: RFC 4226, RFC 6238, encodings, window logic
 run-demo.cmd            Windows: runs everything and opens the page
