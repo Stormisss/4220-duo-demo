@@ -84,6 +84,11 @@
   .val .warm{color:var(--ink-deep);font-weight:700}
   .cell.big .val{font-size:19px}
 
+  .bits{font-family:var(--mono);font-size:13px;line-height:1.75;white-space:nowrap;
+    color:var(--ink-deep)}
+  .bits .q{color:rgba(81,131,154,.7)}
+  .bits b{color:var(--ink-deep)}
+
   #extra:empty{display:none}
   #extra{margin-top:16px}
 
@@ -166,6 +171,16 @@ const STEP_NAMES = ["The shared secret", "The counter", "HMAC-SHA1", "Dynamic tr
 const $ = (id) => document.getElementById(id);
 const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, "0")).join("");
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const hex2 = (n) => n.toString(16).padStart(2, "0");
+const b8 = (n) => n.toString(2).padStart(8, "0").replace(/(.{4})(.{4})/, "$1 $2");
+
+/** The AND shown as bits, so the mask is visible instead of asserted. */
+const bitsAnd = (byte, mask, res) =>
+  '<div class="bits">' +
+    '<span class="q">0x' + hex2(byte) + '</span> = ' + b8(byte) + '<br>' +
+    '<span class="q">0x' + hex2(mask) + '</span> = ' + b8(mask) + '<br>' +
+    '<span class="q">AND&nbsp;</span> = <b>' + b8(res) + '</b>  \u2192 ' + res +
+  '</div>';
 
 function b32decode(str) {
   const s = String(str).replace(/=+$/, "").replace(/\s+/g, "").toUpperCase();
@@ -266,21 +281,20 @@ function render() {
       rfc = "RFC 4226 \u00a75.2 \u2014 HMAC-SHA1(K, C) produces a 20-byte digest.";
       break;
     case 4:
-      inHtml = "last digest byte<br>" + V.mac[V.mac.length - 1].toString(16).padStart(2, "0") +
-               " &amp; 0x0f";
-      opHtml = "take the low 4 bits";
+      inHtml = "last digest byte<br>0x" + hex2(V.mac[V.mac.length - 1]);
+      opHtml = bitsAnd(V.mac[V.mac.length - 1], 0x0f, V.offset);
       outHtml = 'offset = <span class="warm">' + V.offset + "</span>";
       extra = strip();
       rfc = "RFC 4226 \u00a75.3 \u2014 offset = (low 4 bits of the last byte); it picks a start position 0-15.";
       break;
     case 5:
       inHtml = esc(hex(V.four)) + '<br><span class="dim">4 bytes at offset ' + V.offset + "</span>";
-      opHtml = "clear the top bit<br><span class=\"dim\">" +
-               esc(V.four[0].toString(16)) + " \u2192 " + esc((V.four[0] & 0x7f).toString(16)) + "</span>";
+      opHtml = "clear the top bit<br><span class=\"dim\">the sign bit \u2014 keeps it positive</span><br>" +
+               "0x" + hex2(V.four[0]) + " \u2192 0x" + hex2(V.four[0] & 0x7f);
       outHtml = esc(V.binary.toLocaleString("en-US")) +
                 '<br><span class="dim">0x' + esc((V.binary).toString(16).padStart(8, "0")) + "</span>";
       extra = strip();
-      rfc = "RFC 4226 \u00a75.3 \u2014 take 4 bytes, mask the high bit, so the result always fits in 31 bits.";
+      rfc = "RFC 4226 \u00a75.3 \u2014 take 4 bytes and clear the sign bit, so the value is always positive and fits in 31 bits.";
       break;
     case 6:
       inHtml = esc(V.binary.toLocaleString("en-US"));
