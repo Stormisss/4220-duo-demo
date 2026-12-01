@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HOTP / TOTP demo - one secret, no communication</title>
+<title>HOTP / TOTP demo - client, server, drifting counter</title>
 <style>
   :root{
     --bg:#ffffff;
-    --ink:#51839A;        /* body text */
-    --ink-deep:#316678;   /* headings, strong */
+    --ink:#51839A;
+    --ink-deep:#316678;
     --mint:#77D1B8;
-    --line:#D9E7ED;       /* hairline derived from the palette */
-    --tint:#F5FAFC;       /* very light blue-grey fill */
-    --tint-mint:#EEF9F5;  /* very light mint fill */
+    --line:#D9E7ED;
+    --tint:#F5FAFC;
+    --tint-mint:#EEF9F5;
     --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{
-    margin:0;padding:28px 20px 48px;background:var(--bg);color:var(--ink);
+    margin:0;padding:26px 20px 44px;background:var(--bg);color:var(--ink);
     font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1000px;margin:0 auto}
+  .wrap{max-width:1020px;margin:0 auto}
   header h1{font-size:23px;margin:0 0 6px;color:var(--ink-deep);letter-spacing:-.01em;font-weight:650}
-  header p{margin:0 0 22px;color:rgba(81,131,154,.9)}
+  header p{margin:0 0 18px;color:rgba(81,131,154,.9)}
 
   .keybar{
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     background:var(--bg);border:1px solid var(--line);border-radius:12px;
-    padding:12px 14px;margin-bottom:18px;
-    box-shadow:0 1px 2px rgba(49,102,120,.05);
+    padding:11px 14px;margin-bottom:16px;box-shadow:0 1px 2px rgba(49,102,120,.05);
   }
   .keybar label{color:rgba(81,131,154,.9);font-size:13px}
   .keybar input{
@@ -41,7 +41,7 @@
   .hint{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono)}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
 
   .card{
     background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;
@@ -49,48 +49,71 @@
   }
   .card h2{
     font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;
-    color:rgba(81,131,154,.85);margin:0 0 14px;font-weight:700;
+    color:rgba(81,131,154,.85);margin:0 0 12px;font-weight:700;
   }
   .code{
-    font-family:var(--mono);font-size:46px;letter-spacing:.07em;line-height:1.1;
-    margin:6px 0 4px;color:var(--ink-deep);font-weight:600;
+    font-family:var(--mono);font-size:44px;letter-spacing:.07em;line-height:1.1;
+    margin:4px 0 4px;color:var(--ink-deep);font-weight:600;
   }
   .sub{color:rgba(81,131,154,.85);font-size:13px;font-family:var(--mono)}
 
-  .row{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .row{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
   button{
     background:var(--bg);color:var(--ink-deep);border:1px solid rgba(81,131,154,.35);
-    border-radius:8px;padding:8px 13px;font-size:13.5px;cursor:pointer;
+    border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer;
     transition:background .12s,border-color .12s,color .12s;
   }
   button:hover{background:var(--tint);border-color:var(--ink)}
   button.primary{background:var(--ink-deep);border-color:var(--ink-deep);color:#fff}
   button.primary:hover{background:var(--ink);border-color:var(--ink)}
-  button.step{min-width:38px;font-family:var(--mono)}
+  button.step{min-width:36px;font-family:var(--mono)}
   button:disabled{opacity:.42;cursor:default}
   button:disabled:hover{background:var(--bg);border-color:rgba(81,131,154,.35)}
 
-  .agree{margin-top:14px;font-size:13px;display:flex;gap:8px;align-items:center;
-    color:rgba(81,131,154,.95);min-height:20px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--ink);flex:0 0 auto}
-  .dot.ok{background:var(--mint)}
+  /* server stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:4px}
+  .stat .k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:rgba(81,131,154,.8);margin-bottom:2px}
+  .stat b{font-family:var(--mono);font-size:20px;color:var(--ink-deep);font-weight:600}
+  .stat input{
+    width:100%;max-width:110px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
+    border-radius:7px;padding:4px 8px;font-family:var(--mono);font-size:15px;
+  }
+  .stat input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
+
+  /* sync strip */
+  .sync{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin-top:16px;padding:10px 16px;border-radius:11px;
+    background:var(--tint);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;
+  }
+  .sync .nums{color:var(--ink-deep)}
+  .sync .nums b{font-weight:700}
+  .sync .state{font-weight:700;color:var(--ink-deep)}
+  .sync.ok{background:var(--tint-mint);border-color:var(--mint)}
+  .sync.ok .state{color:var(--ink-deep)}
+
+  /* toolbar toggles */
+  .toolbar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  .toolbar .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:rgba(81,131,154,.7);margin-right:2px}
+  .chip{
+    background:var(--bg);border:1px solid var(--line);color:rgba(81,131,154,.9);
+    border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;
+  }
+  .chip::before{content:"\25CB  "}
+  .chip[aria-pressed="true"]{background:var(--tint-mint);border-color:var(--mint);
+    color:var(--ink-deep);font-weight:600}
+  .chip[aria-pressed="true"]::before{content:"\25CF  "}
 
   .wide{margin-top:16px}
   .totp-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .bar{height:6px;background:#E7F1F4;border-radius:99px;overflow:hidden;margin-top:14px}
+  .bar{height:6px;background:#E7F1F4;border-radius:99px;overflow:hidden;margin-top:12px}
   .bar > i{display:block;height:100%;background:var(--mint);width:100%}
 
-  /* server panel */
-  .srv-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .srv-head h2{margin:0}
-  .srv-state b{color:var(--ink-deep);font-weight:700}
-  .srv-grid{display:grid;grid-template-columns:250px 1fr;gap:18px;margin-top:14px}
-  @media(max-width:760px){.srv-grid{grid-template-columns:1fr}}
-  .srv-actions{display:flex;flex-direction:column;gap:8px}
-  .srv-actions button{text-align:left}
   .srv-log{
     background:var(--tint);border:1px solid var(--line);border-radius:10px;
-    padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.8;min-height:148px;
+    padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.8;min-height:104px;
   }
   .srv-log div{white-space:pre-wrap;border-radius:6px}
   .srv-log .ok{color:var(--ink-deep);background:var(--tint-mint);padding:2px 8px;
@@ -101,20 +124,18 @@
   .srv-log .idle{color:rgba(81,131,154,.65)}
 
   .note{
-    margin-top:22px;padding:14px 16px;border-left:3px solid var(--mint);
+    margin-top:20px;padding:13px 16px;border-left:3px solid var(--mint);
     background:var(--tint-mint);border-radius:0 10px 10px 0;color:var(--ink-deep);font-size:13.5px;
   }
-  .note b{color:var(--ink-deep)}
-  .foot{margin-top:18px;color:rgba(81,131,154,.7);font-size:12.5px}
+  .foot{margin-top:16px;color:rgba(81,131,154,.7);font-size:12.5px}
   .err{color:var(--ink-deep);font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>One secret, two devices, one honest server</h1>
-    <p>Both cards compute locally from the same key. The server panel checks their codes — and shows how a
-       drifting counter is repaired with two consecutive codes.</p>
+    <h1>Client, server, and a counter that drifts</h1>
+    <p>The client computes offline. The server recomputes, compares, and remembers one number.</p>
   </header>
 
   <div class="keybar">
@@ -125,49 +146,59 @@
 
   <div class="grid">
     <section class="card">
-      <h2>Device A &middot; HOTP</h2>
-      <div class="code" id="codeA">------</div>
-      <div class="sub">counter #<span id="ctrA">0</span></div>
+      <h2>Client</h2>
+      <div class="code" id="codeC">------</div>
+      <div class="sub">counter #<span id="ctrC">0</span></div>
       <div class="row">
-        <button class="step" id="minusA" title="counter - 1">-</button>
-        <button class="step" id="plusA" title="counter + 1">+</button>
-        <button class="primary" id="useA">Use code &rarr; +1</button>
-        <button id="reset">Reset devices</button>
+        <button class="step" id="minus" title="counter - 1">-</button>
+        <button class="step" id="plus" title="counter + 1">+</button>
+        <button class="primary" id="use">Use code &rarr; +1</button>
+        <button id="resetClient">Reset</button>
       </div>
+      <div class="sub" style="margin-top:16px">computed offline &middot; nothing is sent until you press Send</div>
     </section>
 
     <section class="card">
-      <h2>Device B &middot; HOTP</h2>
-      <div class="code" id="codeB">------</div>
-      <div class="sub">counter #<span id="ctrB">0</span></div>
+      <h2>Server</h2>
+      <div class="stats">
+        <div class="stat"><span class="k">last accepted</span><b id="srvLast">none</b></div>
+        <div class="stat"><span class="k">next expected</span><b id="srvNext">0</b></div>
+        <div class="stat"><span class="k">verify window</span>
+          <input id="winVerify" type="number" min="1" max="9999" value="10"></div>
+        <div class="stat"><span class="k">resync window</span>
+          <input id="winResync" type="number" min="1" max="9999" value="100"></div>
+      </div>
       <div class="row">
-        <button class="step" id="minusB" title="counter - 1">-</button>
-        <button class="step" id="plusB" title="counter + 1">+</button>
-        <button class="primary" id="useB">Use code &rarr; +1</button>
+        <button class="primary" id="sendOne">Send one code</button>
+        <span id="resyncControls" style="display:contents">
+          <button id="sendTwo">Send two codes</button>
+          <button id="swap">Simulate device swap (+40)</button>
+        </span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="resetServer">Reset server</button>
       </div>
     </section>
   </div>
 
-  <section class="card wide" id="serverCard">
-    <div class="srv-head">
-      <h2>Server &middot; verification and resync</h2>
-      <div class="sub srv-state">
-        last accepted: <b id="srvLast">none</b> &middot; window <b id="srvWin">10</b>
-        &middot; resync window <b id="srvRWin">100</b>
-      </div>
-    </div>
-    <div class="srv-grid">
-      <div class="srv-actions">
-        <button class="primary" id="sendOne">Send one code (A)</button>
-        <button id="sendTwo">Send two codes (A, A+1)</button>
-        <button id="swap">Simulate device swap (+40)</button>
-        <button id="srvReset">Reset server</button>
-      </div>
-      <div class="srv-log" id="srvLog"></div>
-    </div>
+  <div class="sync" id="syncBar">
+    <span class="nums" id="syncNums">-</span>
+    <span class="state" id="syncState">-</span>
+  </div>
+
+  <div class="toolbar">
+    <span class="label">show</span>
+    <button class="chip" id="togTotp" aria-pressed="true">TOTP</button>
+    <button class="chip" id="togResync" aria-pressed="true">Resync controls</button>
+    <button class="chip" id="togLog" aria-pressed="true">Log</button>
+  </div>
+
+  <section class="card wide" id="logCard">
+    <h2>Server log</h2>
+    <div class="srv-log" id="srvLog"></div>
   </section>
 
-  <section class="card wide">
+  <section class="card wide" id="totpCard">
     <div class="totp-head">
       <h2 style="margin:0">TOTP &middot; same key, time instead of a counter</h2>
       <div class="sub">counter = floor(unix / 30) = <span id="ctrT">-</span></div>
@@ -177,14 +208,10 @@
     <div class="bar"><i id="bar"></i></div>
   </section>
 
-  <div class="agree" id="agree"><span class="dot" id="dot"></span><span id="agreeText">-</span></div>
-
   <div class="note">
     <b>There is no decryption in this page.</b>
-    The key is not recovered from the digits, and the server never reverses them.
+    The key is never recovered from the digits, and the server never reverses them.
     It recomputes <span style="font-family:var(--mono)">HMAC-SHA1(key, counter)</span> and compares the result.
-    That is also why the digits change when the counter changes, and why the digits
-    alone tell you nothing about the key.
   </div>
 
   <p class="foot">RFC 4226 (HOTP) and RFC 6238 (TOTP). Demo key is the published RFC 4226 test vector, not a credential.</p>
@@ -193,10 +220,13 @@
 <script>
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const PERIOD = 30;
-const VERIFY_WINDOW = 10;
-const RESYNC_WINDOW = 100;
-
 const $ = (id) => document.getElementById(id);
+const clampInt = (v, lo, hi, d) => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+};
+
+/* ---------- HOTP ---------- */
 
 function b32decode(str) {
   const s = String(str).replace(/=+$/, "").replace(/\s+/g, "").toUpperCase();
@@ -219,62 +249,58 @@ async function hmacSha1(keyBytes, msg) {
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
 }
 
-function counterBytes(counter) {
-  const msg = new Uint8Array(8);
-  let c = BigInt(counter);
-  for (let i = 7; i >= 0; i--) { msg[i] = Number(c & 0xffn); c >>= 8n; }
-  return msg;
+function counterBytes(c) {
+  const m = new Uint8Array(8);
+  let v = BigInt(c);
+  for (let i = 7; i >= 0; i--) { m[i] = Number(v & 0xffn); v >>= 8n; }
+  return m;
 }
 
 async function hotp(keyBytes, counter, digits = 6) {
   const mac = await hmacSha1(keyBytes, counterBytes(counter));
-  const offset = mac[mac.length - 1] & 0x0f;
-  const binary =
-    ((mac[offset] & 0x7f) << 24) |
-    ((mac[offset + 1] & 0xff) << 16) |
-    ((mac[offset + 2] & 0xff) << 8) |
-    (mac[offset + 3] & 0xff);
-  return String(binary % 10 ** digits).padStart(digits, "0");
+  const off = mac[mac.length - 1] & 0x0f;
+  const bin = ((mac[off] & 0x7f) << 24) | ((mac[off + 1] & 0xff) << 16) |
+              ((mac[off + 2] & 0xff) << 8) | (mac[off + 3] & 0xff);
+  return String(bin % 10 ** digits).padStart(digits, "0");
 }
 
-/* ---------- server model ---------- */
+/* ---------- server ---------- */
 
-async function verifyCode(keyBytes, code, lastAccepted, window = VERIFY_WINDOW) {
-  for (let c = Math.max(0, lastAccepted + 1); c <= lastAccepted + window; c++) {
-    if ((await hotp(keyBytes, c)) === String(code)) return c;
+async function verifyCode(key, code, last, window) {
+  for (let c = Math.max(0, last + 1); c <= last + window; c++) {
+    if ((await hotp(key, c)) === String(code)) return c;
   }
   return null;
 }
 
 /** RFC 4226 7.4: find the consecutive pair, adopt the counter after it. */
-async function resyncCodes(keyBytes, c1, c2, lastAccepted, window = RESYNC_WINDOW) {
-  const start = Math.max(0, lastAccepted + 1);
+async function resyncCodes(key, c1, c2, last, window) {
+  const start = Math.max(0, last + 1);
   const codes = [];
-  for (let c = start; c <= lastAccepted + window; c++) codes.push(await hotp(keyBytes, c));
+  for (let c = start; c <= last + window; c++) codes.push(await hotp(key, c));
   for (let i = 0; i < codes.length - 1; i++) {
     if (codes[i] === String(c1) && codes[i + 1] === String(c2)) return start + i + 1;
   }
   return null;
 }
 
-const SERVER = { last: -1 };
-const state = { keyBytes: null, a: 0, b: 0, totp: "", totpCounter: -1 };
+const SERVER = { last: -1, window: 10, resync: 100 };
+const state = { keyBytes: null, counter: 0, totp: "", totpCounter: -1 };
 const events = [];
 
-function setText(el, text) { el.textContent = text; }
-function fmt(code) { return code.slice(0, 3) + " " + code.slice(3); }
+const fmt = (c) => c.slice(0, 3) + " " + c.slice(3);
 
 function log(text, tone = "info") {
   events.unshift({ text, tone });
-  if (events.length > 6) events.pop();
+  if (events.length > 5) events.pop();
   renderLog();
 }
 
 function renderLog() {
   const box = $("srvLog");
   if (!events.length) {
-    box.innerHTML = '<div class="idle">Simulate device swap  ->  Send one code (rejected)' +
-      "\n->  Send two codes (resynced).  Counter 0 is accepted as-is.</div>";
+    box.innerHTML = '<div class="idle">Swap the device, send one code (rejected), ' +
+      "then send two codes (resynced).</div>";
     return;
   }
   box.innerHTML = events.map((e) => {
@@ -283,43 +309,45 @@ function renderLog() {
   }).join("");
 }
 
-/* ---------- rendering ---------- */
+/* ---------- render ---------- */
 
 async function refresh() {
   try {
     state.keyBytes = b32decode($("key").value);
-    setText($("keyinfo"), state.keyBytes.length + " bytes");
+    $("keyinfo").textContent = state.keyBytes.length + " bytes";
     $("key").style.borderColor = "";
   } catch (e) {
-    setText($("keyinfo"), "");
-    setText($("agreeText"), "Invalid base32 key - " + e.message);
-    $("dot").className = "dot";
+    $("keyinfo").textContent = "";
+    $("codeC").textContent = "bad key";
     $("key").style.borderColor = "#316678";
     return;
   }
 
-  const [ca, cb] = await Promise.all([
-    hotp(state.keyBytes, state.a),
-    hotp(state.keyBytes, state.b),
-  ]);
+  $("codeC").textContent = fmt(await hotp(state.keyBytes, state.counter));
+  $("ctrC").textContent = state.counter;
 
-  setText($("codeA"), fmt(ca));
-  setText($("codeB"), fmt(cb));
-  setText($("ctrA"), String(state.a));
-  setText($("ctrB"), String(state.b));
+  SERVER.window = clampInt($("winVerify").value, 1, 9999, 10);
+  SERVER.resync = clampInt($("winResync").value, 1, 9999, 100);
+  $("winVerify").value = SERVER.window;
+  $("winResync").value = SERVER.resync;
 
-  const same = ca === cb;
-  $("dot").className = same ? "dot ok" : "dot";
-  setText(
-    $("agreeText"),
-    same
-      ? "Both devices agree: same key, same counter -> same code. They have never communicated."
-      : "Different counters -> different codes. Same key, but one device moved ahead: this is counter drift."
-  );
+  const expected = SERVER.last + 1;
+  $("srvLast").textContent = SERVER.last < 0 ? "none" : SERVER.last;
+  $("srvNext").textContent = expected;
 
-  setText($("srvLast"), SERVER.last < 0 ? "none" : String(SERVER.last));
-  setText($("srvWin"), String(VERIFY_WINDOW));
-  setText($("srvRWin"), String(RESYNC_WINDOW));
+  const diff = state.counter - expected;
+  const bar = $("syncBar");
+  $("syncNums").innerHTML =
+    "client <b>#" + state.counter + "</b>   \u00b7   server <b>" +
+    (SERVER.last < 0 ? "none" : "#" + SERVER.last) + "</b>   \u00b7   next expected <b>#" +
+    expected + "</b>";
+
+  let txt, ok = false;
+  if (diff === 0) { txt = "\u2713 in sync"; ok = true; }
+  else if (diff > 0) { txt = "\u2717 client is " + diff + " ahead"; }
+  else { txt = "\u2717 client is " + (-diff) + " behind"; }
+  $("syncState").textContent = txt;
+  bar.classList.toggle("ok", ok);
 
   await tickTotp();
 }
@@ -332,81 +360,93 @@ async function tickTotp() {
   if (counter !== state.totpCounter) {
     state.totpCounter = counter;
     state.totp = await hotp(state.keyBytes, counter);
-    setText($("codeT"), fmt(state.totp));
-    setText($("ctrT"), String(counter));
+    $("codeT").textContent = fmt(state.totp);
+    $("ctrT").textContent = counter;
   }
-  setText($("secLeft"), String(left));
+  $("secLeft").textContent = left;
   $("bar").style.width = (left / PERIOD) * 100 + "%";
 }
 
-const clamp = (n) => (n < 0 ? 0 : n);
+/* ---------- client ---------- */
 
-/* ---------- device controls ---------- */
-
-$("plusA").onclick = async () => { state.a++; await refresh(); };
-$("minusA").onclick = async () => { state.a = clamp(state.a - 1); await refresh(); };
-$("plusB").onclick = async () => { state.b++; await refresh(); };
-$("minusB").onclick = async () => { state.b = clamp(state.b - 1); await refresh(); };
-$("useA").onclick = async () => { state.a++; await refresh(); };
-$("useB").onclick = async () => { state.b++; await refresh(); };
-
-$("reset").onclick = async () => {
-  state.a = 0; state.b = 0;
+$("plus").onclick = async () => { state.counter++; await refresh(); };
+$("minus").onclick = async () => { state.counter = Math.max(0, state.counter - 1); await refresh(); };
+$("use").onclick = async () => { state.counter++; await refresh(); };
+$("resetClient").onclick = async () => {
+  state.counter = 0;
+  log("Client reset to counter 0.", "info");
   await refresh();
 };
 
-/* ---------- server controls ---------- */
+/* ---------- server ---------- */
 
 $("sendOne").onclick = async () => {
   if (!state.keyBytes) return;
-  const counter = state.a;
-  const code = await hotp(state.keyBytes, counter);
-  const hit = await verifyCode(state.keyBytes, code, SERVER.last);
+  const c = state.counter;
+  const code = await hotp(state.keyBytes, c);
+  const hit = await verifyCode(state.keyBytes, code, SERVER.last, SERVER.window);
   if (hit !== null) {
     SERVER.last = hit;
-    log("SEND 1   counter " + counter + "   " + code + "   ->   ACCEPT", "ok");
+    log("SEND 1   counter " + c + "   " + code + "   ->   ACCEPT", "ok");
   } else {
-    log("SEND 1   counter " + counter + "   " + code + "   ->   REJECT  (outside window " +
-        VERIFY_WINDOW + ", server at " + (SERVER.last < 0 ? "none" : SERVER.last) + ")", "bad");
+    log("SEND 1   counter " + c + "   " + code + "   ->   REJECT  (window " +
+        SERVER.window + ", server at " + (SERVER.last < 0 ? "none" : SERVER.last) + ")", "bad");
   }
-  state.a = counter + 1;   // a real HOTP client advances on every generation
+  state.counter = c + 1;
   await refresh();
 };
 
 $("sendTwo").onclick = async () => {
   if (!state.keyBytes) return;
-  const counter = state.a;
-  const c1 = await hotp(state.keyBytes, counter);
-  const c2 = await hotp(state.keyBytes, counter + 1);
-  const hit = await resyncCodes(state.keyBytes, c1, c2, SERVER.last);
+  const c = state.counter;
+  const c1 = await hotp(state.keyBytes, c);
+  const c2 = await hotp(state.keyBytes, c + 1);
+  const hit = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
   if (hit !== null) {
     SERVER.last = hit;
-    state.a = hit + 1;     // both codes are consumed
-    log("SEND 2   counters " + counter + "," + (counter + 1) + "   " + c1 + " + " + c2 +
+    state.counter = hit + 1;
+    log("SEND 2   counters " + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
         "   ->   RESYNC: server now at " + hit, "ok");
   } else {
-    log("SEND 2   counters " + counter + "," + (counter + 1) + "   " + c1 + " + " + c2 +
-        "   ->   REFUSED  (no pair within " + RESYNC_WINDOW + ")", "bad");
-    state.a = counter + 2; // both codes were still consumed client-side
+    log("SEND 2   counters " + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
+        "   ->   REFUSED  (no pair within " + SERVER.resync + ")", "bad");
+    state.counter = c + 2;
   }
   await refresh();
 };
 
 $("swap").onclick = async () => {
   const base = SERVER.last < 0 ? 0 : SERVER.last + 1;
-  state.a = base + 40;
-  log("Device replaced - this device is now at counter " + state.a, "info");
+  state.counter = base + 40;
+  log("Device replaced - client now at counter " + state.counter, "info");
   await refresh();
 };
 
-$("srvReset").onclick = async () => {
+$("resetServer").onclick = async () => {
   SERVER.last = -1;
-  state.a = 0;
-  state.b = 0;
+  state.counter = 0;
   events.length = 0;
-  log("Server reset - nothing accepted yet, both devices at counter 0.", "info");
+  log("Server reset - nothing accepted yet.", "info");
   await refresh();
 };
+
+/* ---------- window inputs ---------- */
+
+$("winVerify").addEventListener("change", refresh);
+$("winResync").addEventListener("change", refresh);
+
+/* ---------- toggles ---------- */
+
+function wireToggle(btn, panels) {
+  btn.onclick = () => {
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    panels.forEach((p) => { $(p).hidden = !on; });
+  };
+}
+wireToggle($("togTotp"), ["totpCard"]);
+wireToggle($("togLog"), ["logCard"]);
+wireToggle($("togResync"), ["resyncControls"]);
 
 /* ---------- key input ---------- */
 
@@ -420,8 +460,7 @@ renderLog();
 
 if (!crypto.subtle) {
   document.querySelector(".note").innerHTML =
-    "<b>crypto.subtle is unavailable.</b> Open this page over http:// or https:// " +
-    "(for example <code>npx serve .</code>) instead of file://.";
+    "<b>crypto.subtle is unavailable.</b> Open this page over http:// or https:// instead of file://.";
 } else {
   refresh();
   setInterval(tickTotp, 250);

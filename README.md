@@ -16,11 +16,11 @@ node demo/demo-resync.mjs    # two codes repair a drifted counter (and a DoS)
 npm test                     # 15 checks against RFC 4226 + RFC 6238 vectors
 ```
 
-Then open **[demo/demo.html](demo/demo.html)** for the two-device page with the server / resync panel, or
+Then open **[demo/demo.html](demo/demo.html)** for the client / server page with the resync panel, or
 **[demo/step-calculator.html](demo/step-calculator.html)** for the six-step walkthrough
 (arrow keys to advance). Or double-click `run-demo.cmd` on Windows.
 
-![The browser demo: two devices with the same secret produce the same code, and a TOTP card driven by the clock](docs/demo.png)
+![The browser demo: client and server, a drifting counter repaired with two codes, and a TOTP card driven by the clock](docs/demo.png)
 
 ---
 
@@ -32,8 +32,8 @@ Then open **[demo/demo.html](demo/demo.html)** for the two-device page with the 
 **Is not:** an authenticator app, a login tool, or anything that talks to a real service. There is
 no enrolment, no server, no credential, and nothing here can authenticate to anything.
 
-Everything runs offline. The two "devices" in the browser page never communicate - that is the
-point of the demonstration.
+Everything runs offline. In the browser page the client computes locally and the server only
+recomputes - nothing leaves the machine.
 
 ---
 
@@ -195,7 +195,7 @@ demo/demo-step.mjs      one code, every intermediate value, annotated
 demo/demo-counter.mjs   10 codes checked against RFC 4226 Appendix D
 demo/demo-window.mjs    server simulation: used / stale / skipped / too-far codes
 demo/demo-resync.mjs    RFC 4226 §7.4 resync - and the counter-exhaustion DoS it enables
-demo/demo.html          browser demo: two devices, server verification, two-code resync, live TOTP
+demo/demo.html          client / server demo: editable windows, two-code resync, live TOTP
 demo/step-calculator.html  six-step visual trace of one code; keyboard-driven, for projecting
 demo/DEMO-SCRIPT.md     what to say, in what order, with timings
 tests/test-otp.mjs      15 checks: RFC 4226, RFC 6238, encodings, window logic
