@@ -77,20 +77,25 @@ Switch to `demo/demo.html`.
 
 1. *"The client holds a counter. The server remembers exactly one number: the last counter it
    accepted. Nothing else is exchanged until login."*
-2. Press **Send two codes** while both are at 0.
-   *"The pair is found at 0 and 1, both are consumed, and the server now expects 2. Normal case."*
-3. Type `30` into the client's counter field, then press **Send two codes**.
-   *"The single code is rejected: 30 is outside [2, 11]. The client is 28 steps ahead - this is
-   what a reinstalled app looks like."*
-4. The same press continues: *"But the pair 026920 + 523596 is found at 30 and 31. Two consecutive
+2. Press **Verify** with both at 0.
+   *"Accepted at 0 - one code is enough when the two sides agree. Changing a number does nothing
+   on its own; only pressing Verify makes the server act."*
+3. Type `9` into the server's last-accepted field and `30` into the client's counter.
+   *"Now they disagree by 21 steps, which is what a reinstalled app looks like. The strip says
+   'not checked', because nothing has been submitted yet."*
+4. Press **Verify**.
+   *"First line: rejected. 30 is outside [10, 19], the window the server is willing to look at.
+   One code can never fix this, because the server does not know whether the client is 21 ahead
+   or 21 behind."*
+5. Same press, second line: *"But the pair 026920 + 523596 is found at 30 and 31. Two consecutive
    codes pin the position; one code never could. Both are consumed, so the server adopts 31 and
    expects 32 next."*
-5. Point at the sync strip. *"Client 32, server 31, next expected 32 - back in sync, and the user
-   did nothing except press send twice."*
-6. Optional: set the verify window to `100` and repeat step 3.
+6. Point at the strip inside the log card. *"Client 32, server 31, next expected 32 - resynced,
+   and the user did nothing except press Verify."*
+7. Optional: raise the verify window to `100`, reset, and repeat step 3.
    *"Widen the window and the same single code is accepted. That is the trade-off: tolerance for
    drift against resistance to guessing."*
-7. Point at the green note box.
+8. Point at the green note box.
    *"Nothing on this page decrypts anything. The server recomputes the hash and compares. There is
    no decryption step in an OTP system."*
 

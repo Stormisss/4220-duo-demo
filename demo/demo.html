@@ -46,6 +46,7 @@
   .keybar input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
   .hint{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono)}
 
+  /* ---------- the two boxes: identical rhythm ---------- */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
 
@@ -54,27 +55,30 @@
     background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
     box-shadow:0 1px 2px rgba(49,102,120,.05),0 10px 28px -22px rgba(49,102,120,.5);
   }
-  .grid .card{min-height:286px}
+  .grid .card{min-height:296px}
   .card h2{
     font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
-    color:var(--ink-deep);margin:0 0 14px;padding-bottom:10px;
+    color:var(--ink-deep);margin:0 0 12px;padding-bottom:10px;
     border-bottom:1px solid var(--line);
   }
   .code{
     font-family:var(--mono);font-size:42px;letter-spacing:.06em;line-height:1.1;
-    margin:2px 0 6px;color:var(--ink-deep);font-weight:600;
+    margin:0 0 10px;color:var(--ink-deep);font-weight:600;min-height:50px;
   }
-  .sub{color:rgba(81,131,154,.85);font-size:13px;font-family:var(--mono)}
-
-  .ctrline{display:flex;align-items:center;gap:8px;margin-top:2px}
-  .ctrline .lbl{font-family:var(--mono);font-size:13px;color:rgba(81,131,154,.85)}
-  .ctrline input{
-    width:84px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
-    border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:16px;text-align:center;
+  .field{
+    display:flex;align-items:center;gap:8px;margin-top:8px;
+    font-family:var(--mono);font-size:13px;color:rgba(81,131,154,.85);
   }
-  .ctrline input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
+  .field > span{min-width:104px}
+  .field input{
+    width:82px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:15px;text-align:center;
+  }
+  .field input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
+  .cap{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono);margin-top:10px;line-height:1.6}
+  .cap b{color:var(--ink-deep)}
 
-  .row{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .row.bottom{margin-top:auto;padding-top:16px}
   button{
     background:var(--bg);color:var(--ink-deep);border:1px solid rgba(81,131,154,.35);
@@ -88,26 +92,7 @@
   button:disabled{opacity:.42;cursor:default}
   button:disabled:hover{background:var(--bg);border-color:rgba(81,131,154,.35)}
 
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
-  .stat .k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
-    color:rgba(81,131,154,.8);margin-bottom:2px}
-  .stat b{font-family:var(--mono);font-size:19px;color:var(--ink-deep);font-weight:600}
-  .stat input{
-    width:100%;max-width:106px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
-    border-radius:7px;padding:4px 8px;font-family:var(--mono);font-size:15px;
-  }
-  .stat input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
-
-  .sync{
-    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-    margin-top:16px;padding:10px 16px;border-radius:11px;
-    background:var(--tint);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;
-  }
-  .sync .nums{color:var(--ink-deep)}
-  .sync .nums b{font-weight:700}
-  .sync .state{font-weight:700;color:var(--ink-deep)}
-  .sync.ok{background:var(--tint-mint);border-color:var(--mint)}
-
+  /* ---------- toolbar ---------- */
   .toolbar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
   .toolbar .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
     color:rgba(81,131,154,.7);margin-right:2px}
@@ -120,10 +105,19 @@
     color:var(--ink-deep);font-weight:600}
   .chip[aria-pressed="true"]::before{content:"\25CF  "}
 
+  /* ---------- log card: verdict strip lives inside it ---------- */
   .wide{margin-top:16px}
-  .totp-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .bar{height:6px;background:#E7F1F4;border-radius:99px;overflow:hidden;margin-top:12px}
-  .bar > i{display:block;height:100%;background:var(--mint);width:100%}
+  .sync{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin:0 0 12px;padding:9px 14px;border-radius:10px;
+    background:var(--tint);border:1px solid var(--line);
+    font-family:var(--mono);font-size:13px;
+  }
+  .sync .nums{color:var(--ink-deep)}
+  .sync .nums b{font-weight:700}
+  .sync .state{font-weight:700;color:rgba(81,131,154,.85)}
+  .sync.ok{background:var(--tint-mint);border-color:var(--mint)}
+  .sync.ok .state{color:var(--ink-deep)}
 
   .srv-log{
     background:var(--tint);border:1px solid var(--line);border-radius:10px;
@@ -137,6 +131,10 @@
   .srv-log .info{color:rgba(81,131,154,.85);padding:2px 8px;border-left:3px solid var(--line)}
   .srv-log .idle{color:rgba(81,131,154,.65)}
 
+  .totp-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .bar{height:6px;background:#E7F1F4;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar > i{display:block;height:100%;background:var(--mint);width:100%}
+
   .note{
     margin-top:20px;padding:13px 16px;border-left:3px solid var(--mint);
     background:var(--tint-mint);border-radius:0 10px 10px 0;color:var(--ink-deep);font-size:13.5px;
@@ -148,7 +146,7 @@
 <div class="wrap">
   <header>
     <h1>HOTP resync: client, server, one counter</h1>
-    <p>Set the client's counter, send its two consecutive codes, watch the server search.</p>
+    <p>Set both counters, press Verify, watch the server search.</p>
   </header>
 
   <div class="banner" id="banner" hidden></div>
@@ -163,41 +161,40 @@
     <section class="card">
       <h2>Client</h2>
       <div class="code" id="codeC">------</div>
-      <div class="ctrline">
-        <span class="lbl">counter</span>
+      <div class="field">
+        <span>counter</span>
         <button class="step" id="minus" title="counter - 1">-</button>
         <input id="ctrC" type="number" min="0" max="999999" value="0">
         <button class="step" id="plus" title="counter + 1">+</button>
       </div>
-      <div class="sub" style="margin-top:12px">computed offline &middot; the server never sees the counter</div>
+      <div class="cap">computed offline &middot; the server never sees this number</div>
       <div class="row bottom">
-        <button class="primary" id="sendPair">Send two codes</button>
+        <button class="primary" id="verify">Verify</button>
         <button id="resetClient">Reset</button>
       </div>
     </section>
 
     <section class="card">
       <h2>Server</h2>
-      <div class="stats">
-        <div class="stat"><span class="k">last accepted</span>
-          <input id="srvLastIn" type="number" min="0" max="999999" placeholder="none"></div>
-        <div class="stat"><span class="k">next expected</span><b id="srvNext">0</b></div>
-        <div class="stat"><span class="k">verify window</span>
-          <input id="winVerify" type="number" min="1" max="9999" value="10"></div>
-        <div class="stat"><span class="k">resync window</span>
-          <input id="winResync" type="number" min="1" max="9999" value="100"></div>
+      <div class="code" id="srvBig">none</div>
+      <div class="field">
+        <span>last accepted</span>
+        <input id="srvLastIn" type="number" min="0" max="999999" placeholder="none">
       </div>
-      <div class="sub" style="margin-top:14px">verify: last+1 &hellip; last+<span id="vWin">10</span><br>
-        resync: last+1 &hellip; last+<span id="rWin">100</span></div>
+      <div class="field">
+        <span>verify window</span>
+        <input id="winVerify" type="number" min="1" max="9999" value="10">
+      </div>
+      <div class="field">
+        <span>resync window</span>
+        <input id="winResync" type="number" min="1" max="9999" value="100">
+      </div>
+      <div class="cap">next expected <b>#<span id="srvNext">0</span></b><br>
+        verify <span id="vRange">0&ndash;9</span> &middot; resync <span id="rRange">0&ndash;99</span></div>
       <div class="row bottom">
         <button id="resetServer">Reset server</button>
       </div>
     </section>
-  </div>
-
-  <div class="sync" id="syncBar">
-    <span class="nums" id="syncNums">-</span>
-    <span class="state" id="syncState">-</span>
   </div>
 
   <div class="toolbar">
@@ -208,16 +205,20 @@
 
   <section class="card wide" id="logCard">
     <h2>Server log</h2>
+    <div class="sync" id="syncBar">
+      <span class="nums" id="syncNums">-</span>
+      <span class="state" id="syncState">&middot; not checked</span>
+    </div>
     <div class="srv-log" id="srvLog"></div>
   </section>
 
   <section class="card wide" id="totpCard">
     <div class="totp-head">
       <h2 style="margin:0;border:0;padding:0">TOTP &middot; same key, time instead of a counter</h2>
-      <div class="sub">counter = floor(unix / 30) = <span id="ctrT">-</span></div>
+      <div class="cap">counter = floor(unix / 30) = <span id="ctrT">-</span></div>
     </div>
     <div class="code" id="codeT">------</div>
-    <div class="sub"><span id="secLeft">30</span>s until the counter changes</div>
+    <div class="cap"><span id="secLeft">30</span>s until the counter changes</div>
     <div class="bar"><i id="bar"></i></div>
   </section>
 
@@ -298,21 +299,25 @@ async function resyncCodes(key, c1, c2, last, window) {
 }
 
 const SERVER = { last: -1, window: 10, resync: 100 };
-const state = { keyBytes: null, counter: 0, totp: "", totpCounter: -1 };
+const state = { keyBytes: null, counter: 0, verdict: null, totp: "", totpCounter: -1 };
 const events = [];
 
 const fmt = (c) => c.slice(0, 3) + " " + c.slice(3);
+const range = (last, w) => {
+  const lo = Math.max(0, last + 1);
+  return lo + "\u2013" + (last + w);
+};
 
 function log(text, tone = "info") {
   events.unshift({ text, tone });
-  if (events.length > 5) events.pop();
+  if (events.length > 4) events.pop();
   renderLog();
 }
 
 function renderLog() {
   const box = $("srvLog");
   if (!events.length) {
-    box.innerHTML = '<div class="idle">Set the client counter, then press "Send two codes".</div>';
+    box.innerHTML = '<div class="idle">Set both counters, then press Verify.</div>';
     return;
   }
   box.innerHTML = events.map((e) => {
@@ -322,6 +327,8 @@ function renderLog() {
 }
 
 /* ---------- render ---------- */
+
+function invalidate() { state.verdict = null; }
 
 async function refresh() {
   try {
@@ -337,37 +344,29 @@ async function refresh() {
 
   $("codeC").textContent = fmt(await hotp(state.keyBytes, state.counter));
 
-  const ctr = $("ctrC");
-  if (document.activeElement !== ctr) ctr.value = state.counter;
+  if (document.activeElement !== $("ctrC")) $("ctrC").value = state.counter;
+  if (document.activeElement !== $("srvLastIn")) {
+    $("srvLastIn").value = SERVER.last < 0 ? "" : SERVER.last;
+  }
 
   SERVER.window = clampInt($("winVerify").value, 1, 9999, 10);
   SERVER.resync = clampInt($("winResync").value, 1, 9999, 100);
   $("winVerify").value = SERVER.window;
   $("winResync").value = SERVER.resync;
-  $("vWin").textContent = SERVER.window;
-  $("rWin").textContent = SERVER.resync;
 
-  const expected = SERVER.last + 1;
-  const lastIn = $("srvLastIn");
-  if (document.activeElement !== lastIn) lastIn.value = SERVER.last < 0 ? "" : SERVER.last;
-  $("srvNext").textContent = expected;
+  $("srvBig").textContent = SERVER.last < 0 ? "none" : "#" + SERVER.last;
+  $("srvNext").textContent = SERVER.last + 1;
+  $("vRange").textContent = range(SERVER.last, SERVER.window);
+  $("rRange").textContent = range(SERVER.last, SERVER.resync);
 
-  const diff = state.counter - expected;
   $("syncNums").innerHTML =
-    "client <b>#" + state.counter + "</b>   \u00b7   server <b>" +
-    (SERVER.last < 0 ? "none" : "#" + SERVER.last) + "</b>   \u00b7   next expected <b>#" +
-    expected + "</b>";
+    "client <b>#" + state.counter + "</b>  \u00b7  server <b>" +
+    (SERVER.last < 0 ? "none" : "#" + SERVER.last) + "</b>  \u00b7  next expected <b>#" +
+    (SERVER.last + 1) + "</b>";
 
-  let txt, ok = false;
-  if (SERVER.last < 0) {
-    txt = state.counter === 0
-      ? "\u00b7 nothing accepted yet"
-      : "\u00b7 server has no counter yet \u2014 send a pair";
-  } else if (diff === 0) { txt = "\u2713 in sync"; ok = true; }
-  else if (diff > 0) { txt = "\u2717 client is " + diff + " ahead"; }
-  else { txt = "\u2717 client is " + (-diff) + " behind"; }
-  $("syncState").textContent = txt;
-  $("syncBar").classList.toggle("ok", ok);
+  const v = state.verdict;
+  $("syncState").textContent = v ? v.text : "\u00b7 not checked";
+  $("syncBar").classList.toggle("ok", !!(v && v.ok));
 
   await tickTotp();
 }
@@ -396,86 +395,86 @@ function guard(fn) {
   };
 }
 
-$("plus").onclick = guard(async () => { state.counter++; await refresh(); });
-$("minus").onclick = guard(async () => { state.counter = Math.max(0, state.counter - 1); await refresh(); });
+const edit = (fn) => guard(async () => { await fn(); invalidate(); await refresh(); });
 
-$("ctrC").addEventListener("change", guard(async () => {
+$("plus").onclick = edit(() => { state.counter++; });
+$("minus").onclick = edit(() => { state.counter = Math.max(0, state.counter - 1); });
+$("ctrC").addEventListener("change", edit(() => {
   state.counter = clampInt($("ctrC").value, 0, 999999, 0);
-  await refresh();
 }));
+$("srvLastIn").addEventListener("change", edit(() => {
+  const raw = $("srvLastIn").value.trim();
+  SERVER.last = raw === "" ? -1 : clampInt(raw, 0, 999999, -1);
+}));
+$("winVerify").addEventListener("change", edit(() => {}));
+$("winResync").addEventListener("change", edit(() => {}));
 
-$("resetClient").onclick = guard(async () => {
-  state.counter = 0;
-  await refresh();
-});
-
-$("sendPair").onclick = guard(async () => {
-  const c = state.counter;
-  const c1 = await hotp(state.keyBytes, c);
-  const c2 = await hotp(state.keyBytes, c + 1);
-
-  const vLo = Math.max(0, SERVER.last + 1);
-  const vHi = SERVER.last + SERVER.window;
-  const single = await verifyCode(state.keyBytes, c1, SERVER.last, SERVER.window);
-  if (single === null) {
-    log("SEND 1   #" + c + "   " + c1 + "   ->   REJECT  (counter " + c +
-        " not in [" + vLo + ", " + vHi + "])", "bad");
-  }
-
-  const rLo = Math.max(0, SERVER.last + 1);
-  const rHi = SERVER.last + SERVER.resync;
-  const hit = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
-
-  if (hit !== null) {
-    SERVER.last = hit;
-    state.counter = hit + 1;
-    log("SEND 2   #" + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
-        "   ->   PAIR FOUND at " + c + "," + (c + 1) +
-        "   server now at " + hit, "ok");
-  } else {
-    log("SEND 2   #" + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
-        "   ->   NO PAIR in [" + rLo + ", " + rHi + "]", "bad");
-    state.counter = c + 2;
-  }
-  await refresh();
-});
-
+$("resetClient").onclick = edit(() => { state.counter = 0; });
 $("resetServer").onclick = guard(async () => {
   SERVER.last = -1;
   state.counter = 0;
   events.length = 0;
-  log("Server reset - nothing accepted yet.", "info");
+  invalidate();
   await refresh();
 });
 
-/* ---------- inputs ---------- */
+$("verify").onclick = guard(async () => {
+  const c = state.counter;
+  const c1 = await hotp(state.keyBytes, c);
+  const vRange = range(SERVER.last, SERVER.window);
+  const rRange = range(SERVER.last, SERVER.resync);
 
-$("winVerify").addEventListener("change", guard(refresh));
-$("winResync").addEventListener("change", guard(refresh));
+  const hit = await verifyCode(state.keyBytes, c1, SERVER.last, SERVER.window);
+  if (hit !== null) {
+    SERVER.last = hit;
+    state.counter = hit + 1;
+    state.verdict = { ok: true, text: "\u2713 accepted at #" + hit };
+    log("VERIFY  #" + c + "  " + c1 + "  ->  ACCEPT at " + hit +
+        "  (checked " + vRange + ")", "ok");
+    await refresh();
+    return;
+  }
 
-$("srvLastIn").addEventListener("change", guard(async () => {
-  const raw = $("srvLastIn").value.trim();
-  SERVER.last = raw === "" ? -1 : clampInt(raw, 0, 999999, -1);
+  log("VERIFY  #" + c + "  " + c1 + "  ->  REJECT  (one code, " + c +
+      " outside " + vRange + ")", "bad");
+
+  const c2 = await hotp(state.keyBytes, c + 1);
+  const pair = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
+
+  if (pair !== null) {
+    SERVER.last = pair;
+    state.counter = pair + 1;
+    state.verdict = { ok: true, text: "\u2713 resynced, server at #" + pair };
+    log("RESYNC  #" + c + "," + (c + 1) + "  " + c1 + " + " + c2 +
+        "  ->  PAIR FOUND, server now at " + pair, "ok");
+  } else {
+    state.counter = c + 2;
+    state.verdict = { ok: false, text: "\u2717 rejected, no pair in window" };
+    log("RESYNC  #" + c + "," + (c + 1) + "  " + c1 + " + " + c2 +
+        "  ->  NO PAIR in " + rRange, "bad");
+  }
   await refresh();
-}));
-
-let t = null;
-$("key").addEventListener("input", () => {
-  clearTimeout(t);
-  t = setTimeout(guard(refresh), 140);
 });
 
 /* ---------- toggles ---------- */
 
-function wireToggle(btn, panel) {
+function wireToggle(btn, target) {
   btn.onclick = () => {
     const on = btn.getAttribute("aria-pressed") !== "true";
     btn.setAttribute("aria-pressed", String(on));
-    $(panel).hidden = !on;
+    $(target).hidden = !on;
   };
 }
 wireToggle($("togTotp"), "totpCard");
-wireToggle($("togLog"), "logCard");
+wireToggle($("togLog"), "srvLog");
+
+/* ---------- key input ---------- */
+
+let t = null;
+$("key").addEventListener("input", () => {
+  clearTimeout(t);
+  t = setTimeout(edit(() => {}), 140);
+});
 
 /* ---------- errors ---------- */
 
@@ -493,7 +492,7 @@ if (!window.crypto || !crypto.subtle) {
   b.textContent = "crypto.subtle is unavailable in this browser context, so no code can be " +
     "computed. Open the file over http:// or https:// (or use Chrome, Edge or Firefox " +
     "directly), not inside a chat app or a preview pane.";
-  $("sendPair").disabled = true;
+  $("verify").disabled = true;
 } else {
   refresh().catch((e) => log("ERROR  " + e.message, "bad"));
   setInterval(() => { tickTotp().catch(() => {}); }, 250);
