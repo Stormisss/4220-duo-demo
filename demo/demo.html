@@ -61,6 +61,15 @@
     color:var(--ink-deep);margin:0 0 12px;padding-bottom:10px;
     border-bottom:1px solid var(--line);
   }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;
+  }
+  .card-head h2{margin:0;padding:0;border:0}
+  .mini{
+    padding:4px 10px;font-size:12px;border-radius:7px;line-height:1.4;
+    color:rgba(81,131,154,.9);border-color:var(--line);
+  }
   .code{
     font-family:var(--mono);font-size:42px;letter-spacing:.06em;line-height:1.1;
     margin:0 0 10px;color:var(--ink-deep);font-weight:600;min-height:50px;
@@ -120,7 +129,7 @@
   .sync.ok .state{color:var(--ink-deep)}
 
   .srv-log{
-    background:var(--tint);border:1px solid var(--line);border-radius:10px;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
     padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.75;min-height:96px;
   }
   .srv-log div{white-space:pre-wrap;border-radius:6px}
@@ -170,6 +179,7 @@
       <div class="cap">computed offline &middot; the server never sees this number</div>
       <div class="row bottom">
         <button class="primary" id="verify">Verify</button>
+        <button id="sendTwo">Send two codes</button>
         <button id="resetClient">Reset</button>
       </div>
     </section>
@@ -204,7 +214,10 @@
   </div>
 
   <section class="card wide" id="logCard">
-    <h2>Server log</h2>
+    <div class="card-head">
+      <h2>Server log</h2>
+      <button class="mini" id="clearLog">Clear</button>
+    </div>
     <div class="sync" id="syncBar">
       <span class="nums" id="syncNums">-</span>
       <span class="state" id="syncState">&middot; not checked</span>
@@ -422,7 +435,6 @@ $("verify").onclick = guard(async () => {
   const c = state.counter;
   const c1 = await hotp(state.keyBytes, c);
   const vRange = range(SERVER.last, SERVER.window);
-  const rRange = range(SERVER.last, SERVER.resync);
 
   const hit = await verifyCode(state.keyBytes, c1, SERVER.last, SERVER.window);
   if (hit !== null) {
@@ -431,16 +443,21 @@ $("verify").onclick = guard(async () => {
     state.verdict = { ok: true, text: "\u2713 accepted at #" + hit };
     log("VERIFY  #" + c + "  " + c1 + "  ->  ACCEPT at " + hit +
         "  (checked " + vRange + ")", "ok");
-    await refresh();
-    return;
+  } else {
+    state.verdict = { ok: false, text: "\u2717 rejected, one code" };
+    log("VERIFY  #" + c + "  " + c1 + "  ->  REJECT  (one code, " + c +
+        " outside " + vRange + ")", "bad");
   }
+  await refresh();
+});
 
-  log("VERIFY  #" + c + "  " + c1 + "  ->  REJECT  (one code, " + c +
-      " outside " + vRange + ")", "bad");
-
+$("sendTwo").onclick = guard(async () => {
+  const c = state.counter;
+  const c1 = await hotp(state.keyBytes, c);
   const c2 = await hotp(state.keyBytes, c + 1);
-  const pair = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
+  const rRange = range(SERVER.last, SERVER.resync);
 
+  const pair = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
   if (pair !== null) {
     SERVER.last = pair;
     state.counter = pair + 1;
@@ -449,12 +466,14 @@ $("verify").onclick = guard(async () => {
         "  ->  PAIR FOUND, server now at " + pair, "ok");
   } else {
     state.counter = c + 2;
-    state.verdict = { ok: false, text: "\u2717 rejected, no pair in window" };
+    state.verdict = { ok: false, text: "\u2717 no pair in window" };
     log("RESYNC  #" + c + "," + (c + 1) + "  " + c1 + " + " + c2 +
         "  ->  NO PAIR in " + rRange, "bad");
   }
   await refresh();
 });
+
+$("clearLog").onclick = () => { events.length = 0; renderLog(); };
 
 /* ---------- toggles ---------- */
 

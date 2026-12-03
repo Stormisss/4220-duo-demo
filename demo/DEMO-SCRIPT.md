@@ -87,15 +87,17 @@ Switch to `demo/demo.html`.
    *"First line: rejected. 30 is outside [10, 19], the window the server is willing to look at.
    One code can never fix this, because the server does not know whether the client is 21 ahead
    or 21 behind."*
-5. Same press, second line: *"But the pair 026920 + 523596 is found at 30 and 31. Two consecutive
+5. Press **Send two codes**. *"Now the pair 026920 + 523596 is found at 30 and 31. Two consecutive
    codes pin the position; one code never could. Both are consumed, so the server adopts 31 and
    expects 32 next."*
 6. Point at the strip inside the log card. *"Client 32, server 31, next expected 32 - resynced,
-   and the user did nothing except press Verify."*
-7. Optional: raise the verify window to `100`, reset, and repeat step 3.
+   and the user did nothing except send one more code."*
+7. Optional: press **Clear**. *"The log clears; the counters do not. The state lives in the
+   server, not in this page."*
+8. Optional: raise the verify window to `100`, reset, and repeat step 3.
    *"Widen the window and the same single code is accepted. That is the trade-off: tolerance for
    drift against resistance to guessing."*
-8. Point at the green note box.
+9. Point at the green note box.
    *"Nothing on this page decrypts anything. The server recomputes the hash and compares. There is
    no decryption step in an OTP system."*
 
