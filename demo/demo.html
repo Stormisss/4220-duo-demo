@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HOTP / TOTP demo - client, server, drifting counter</title>
+<title>HOTP resync demo - client and server</title>
 <style>
   :root{
     --bg:#ffffff;
@@ -26,6 +26,12 @@
   header h1{font-size:23px;margin:0 0 6px;color:var(--ink-deep);letter-spacing:-.01em;font-weight:650}
   header p{margin:0 0 18px;color:rgba(81,131,154,.9)}
 
+  .banner{
+    margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--tint);
+    border:1px solid var(--line);border-left:3px solid var(--ink-deep);
+    color:var(--ink-deep);font-size:13.5px;font-weight:600;
+  }
+
   .keybar{
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     background:var(--bg);border:1px solid var(--line);border-radius:12px;
@@ -40,28 +46,40 @@
   .keybar input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
   .hint{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono)}
 
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
 
   .card{
-    background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;
+    display:flex;flex-direction:column;
+    background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
     box-shadow:0 1px 2px rgba(49,102,120,.05),0 10px 28px -22px rgba(49,102,120,.5);
   }
+  .grid .card{min-height:286px}
   .card h2{
-    font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;
-    color:rgba(81,131,154,.85);margin:0 0 12px;font-weight:700;
+    font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-deep);margin:0 0 14px;padding-bottom:10px;
+    border-bottom:1px solid var(--line);
   }
   .code{
-    font-family:var(--mono);font-size:44px;letter-spacing:.07em;line-height:1.1;
-    margin:4px 0 4px;color:var(--ink-deep);font-weight:600;
+    font-family:var(--mono);font-size:42px;letter-spacing:.06em;line-height:1.1;
+    margin:2px 0 6px;color:var(--ink-deep);font-weight:600;
   }
   .sub{color:rgba(81,131,154,.85);font-size:13px;font-family:var(--mono)}
 
-  .row{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .ctrline{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .ctrline .lbl{font-family:var(--mono);font-size:13px;color:rgba(81,131,154,.85)}
+  .ctrline input{
+    width:84px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:16px;text-align:center;
+  }
+  .ctrline input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
+
+  .row{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .row.bottom{margin-top:auto;padding-top:16px}
   button{
     background:var(--bg);color:var(--ink-deep);border:1px solid rgba(81,131,154,.35);
     border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer;
-    transition:background .12s,border-color .12s,color .12s;
+    font-family:inherit;transition:background .12s,border-color .12s,color .12s;
   }
   button:hover{background:var(--tint);border-color:var(--ink)}
   button.primary{background:var(--ink-deep);border-color:var(--ink-deep);color:#fff}
@@ -70,18 +88,16 @@
   button:disabled{opacity:.42;cursor:default}
   button:disabled:hover{background:var(--bg);border-color:rgba(81,131,154,.35)}
 
-  /* server stats */
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:4px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
   .stat .k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
     color:rgba(81,131,154,.8);margin-bottom:2px}
-  .stat b{font-family:var(--mono);font-size:20px;color:var(--ink-deep);font-weight:600}
+  .stat b{font-family:var(--mono);font-size:19px;color:var(--ink-deep);font-weight:600}
   .stat input{
-    width:100%;max-width:110px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
+    width:100%;max-width:106px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
     border-radius:7px;padding:4px 8px;font-family:var(--mono);font-size:15px;
   }
   .stat input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
 
-  /* sync strip */
   .sync{
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
     margin-top:16px;padding:10px 16px;border-radius:11px;
@@ -91,9 +107,7 @@
   .sync .nums b{font-weight:700}
   .sync .state{font-weight:700;color:var(--ink-deep)}
   .sync.ok{background:var(--tint-mint);border-color:var(--mint)}
-  .sync.ok .state{color:var(--ink-deep)}
 
-  /* toolbar toggles */
   .toolbar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
   .toolbar .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
     color:rgba(81,131,154,.7);margin-right:2px}
@@ -113,7 +127,7 @@
 
   .srv-log{
     background:var(--tint);border:1px solid var(--line);border-radius:10px;
-    padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.8;min-height:104px;
+    padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.75;min-height:96px;
   }
   .srv-log div{white-space:pre-wrap;border-radius:6px}
   .srv-log .ok{color:var(--ink-deep);background:var(--tint-mint);padding:2px 8px;
@@ -128,15 +142,16 @@
     background:var(--tint-mint);border-radius:0 10px 10px 0;color:var(--ink-deep);font-size:13.5px;
   }
   .foot{margin-top:16px;color:rgba(81,131,154,.7);font-size:12.5px}
-  .err{color:var(--ink-deep);font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Client, server, and a counter that drifts</h1>
-    <p>The client computes offline. The server recomputes, compares, and remembers one number.</p>
+    <h1>HOTP resync: client, server, one counter</h1>
+    <p>Set the client's counter, send its two consecutive codes, watch the server search.</p>
   </header>
+
+  <div class="banner" id="banner" hidden></div>
 
   <div class="keybar">
     <label for="key">Shared secret (base32)</label>
@@ -148,14 +163,17 @@
     <section class="card">
       <h2>Client</h2>
       <div class="code" id="codeC">------</div>
-      <div class="sub">counter #<span id="ctrC">0</span></div>
-      <div class="row">
+      <div class="ctrline">
+        <span class="lbl">counter</span>
         <button class="step" id="minus" title="counter - 1">-</button>
+        <input id="ctrC" type="number" min="0" max="999999" value="0">
         <button class="step" id="plus" title="counter + 1">+</button>
-        <button class="primary" id="use">Use code &rarr; +1</button>
+      </div>
+      <div class="sub" style="margin-top:12px">computed offline &middot; the server never sees the counter</div>
+      <div class="row bottom">
+        <button class="primary" id="sendPair">Send two codes</button>
         <button id="resetClient">Reset</button>
       </div>
-      <div class="sub" style="margin-top:16px">computed offline &middot; nothing is sent until you press Send</div>
     </section>
 
     <section class="card">
@@ -168,14 +186,9 @@
         <div class="stat"><span class="k">resync window</span>
           <input id="winResync" type="number" min="1" max="9999" value="100"></div>
       </div>
-      <div class="row">
-        <button class="primary" id="sendOne">Send one code</button>
-        <span id="resyncControls" style="display:contents">
-          <button id="sendTwo">Send two codes</button>
-          <button id="swap">Simulate device swap (+40)</button>
-        </span>
-      </div>
-      <div class="row" style="margin-top:8px">
+      <div class="sub" style="margin-top:14px">verify: last+1 &hellip; last+<span id="vWin">10</span><br>
+        resync: last+1 &hellip; last+<span id="rWin">100</span></div>
+      <div class="row bottom">
         <button id="resetServer">Reset server</button>
       </div>
     </section>
@@ -189,7 +202,6 @@
   <div class="toolbar">
     <span class="label">show</span>
     <button class="chip" id="togTotp" aria-pressed="true">TOTP</button>
-    <button class="chip" id="togResync" aria-pressed="true">Resync controls</button>
     <button class="chip" id="togLog" aria-pressed="true">Log</button>
   </div>
 
@@ -200,7 +212,7 @@
 
   <section class="card wide" id="totpCard">
     <div class="totp-head">
-      <h2 style="margin:0">TOTP &middot; same key, time instead of a counter</h2>
+      <h2 style="margin:0;border:0;padding:0">TOTP &middot; same key, time instead of a counter</h2>
       <div class="sub">counter = floor(unix / 30) = <span id="ctrT">-</span></div>
     </div>
     <div class="code" id="codeT">------</div>
@@ -273,7 +285,7 @@ async function verifyCode(key, code, last, window) {
   return null;
 }
 
-/** RFC 4226 7.4: find the consecutive pair, adopt the counter after it. */
+/** RFC 4226 7.4: find the consecutive pair, adopt the counter of its second code. */
 async function resyncCodes(key, c1, c2, last, window) {
   const start = Math.max(0, last + 1);
   const codes = [];
@@ -299,8 +311,7 @@ function log(text, tone = "info") {
 function renderLog() {
   const box = $("srvLog");
   if (!events.length) {
-    box.innerHTML = '<div class="idle">Swap the device, send one code (rejected), ' +
-      "then send two codes (resynced).</div>";
+    box.innerHTML = '<div class="idle">Set the client counter, then press "Send two codes".</div>';
     return;
   }
   box.innerHTML = events.map((e) => {
@@ -324,19 +335,22 @@ async function refresh() {
   }
 
   $("codeC").textContent = fmt(await hotp(state.keyBytes, state.counter));
-  $("ctrC").textContent = state.counter;
+
+  const ctr = $("ctrC");
+  if (document.activeElement !== ctr) ctr.value = state.counter;
 
   SERVER.window = clampInt($("winVerify").value, 1, 9999, 10);
   SERVER.resync = clampInt($("winResync").value, 1, 9999, 100);
   $("winVerify").value = SERVER.window;
   $("winResync").value = SERVER.resync;
+  $("vWin").textContent = SERVER.window;
+  $("rWin").textContent = SERVER.resync;
 
   const expected = SERVER.last + 1;
   $("srvLast").textContent = SERVER.last < 0 ? "none" : SERVER.last;
   $("srvNext").textContent = expected;
 
   const diff = state.counter - expected;
-  const bar = $("syncBar");
   $("syncNums").innerHTML =
     "client <b>#" + state.counter + "</b>   \u00b7   server <b>" +
     (SERVER.last < 0 ? "none" : "#" + SERVER.last) + "</b>   \u00b7   next expected <b>#" +
@@ -347,7 +361,7 @@ async function refresh() {
   else if (diff > 0) { txt = "\u2717 client is " + diff + " ahead"; }
   else { txt = "\u2717 client is " + (-diff) + " behind"; }
   $("syncState").textContent = txt;
-  bar.classList.toggle("ok", ok);
+  $("syncBar").classList.toggle("ok", ok);
 
   await tickTotp();
 }
@@ -367,103 +381,110 @@ async function tickTotp() {
   $("bar").style.width = (left / PERIOD) * 100 + "%";
 }
 
-/* ---------- client ---------- */
+/* ---------- actions ---------- */
 
-$("plus").onclick = async () => { state.counter++; await refresh(); };
-$("minus").onclick = async () => { state.counter = Math.max(0, state.counter - 1); await refresh(); };
-$("use").onclick = async () => { state.counter++; await refresh(); };
-$("resetClient").onclick = async () => {
+function guard(fn) {
+  return async () => {
+    try { await fn(); }
+    catch (e) { log("ERROR  " + (e && e.message ? e.message : e), "bad"); }
+  };
+}
+
+$("plus").onclick = guard(async () => { state.counter++; await refresh(); });
+$("minus").onclick = guard(async () => { state.counter = Math.max(0, state.counter - 1); await refresh(); });
+
+$("ctrC").addEventListener("change", guard(async () => {
+  state.counter = clampInt($("ctrC").value, 0, 999999, 0);
+  await refresh();
+}));
+
+$("resetClient").onclick = guard(async () => {
   state.counter = 0;
-  log("Client reset to counter 0.", "info");
   await refresh();
-};
+});
 
-/* ---------- server ---------- */
-
-$("sendOne").onclick = async () => {
-  if (!state.keyBytes) return;
-  const c = state.counter;
-  const code = await hotp(state.keyBytes, c);
-  const hit = await verifyCode(state.keyBytes, code, SERVER.last, SERVER.window);
-  if (hit !== null) {
-    SERVER.last = hit;
-    log("SEND 1   counter " + c + "   " + code + "   ->   ACCEPT", "ok");
-  } else {
-    log("SEND 1   counter " + c + "   " + code + "   ->   REJECT  (window " +
-        SERVER.window + ", server at " + (SERVER.last < 0 ? "none" : SERVER.last) + ")", "bad");
-  }
-  state.counter = c + 1;
-  await refresh();
-};
-
-$("sendTwo").onclick = async () => {
-  if (!state.keyBytes) return;
+$("sendPair").onclick = guard(async () => {
   const c = state.counter;
   const c1 = await hotp(state.keyBytes, c);
   const c2 = await hotp(state.keyBytes, c + 1);
+
+  const vLo = Math.max(0, SERVER.last + 1);
+  const vHi = SERVER.last + SERVER.window;
+  const single = await verifyCode(state.keyBytes, c1, SERVER.last, SERVER.window);
+  if (single === null) {
+    log("SEND 1   #" + c + "   " + c1 + "   ->   REJECT  (counter " + c +
+        " not in [" + vLo + ", " + vHi + "])", "bad");
+  }
+
+  const rLo = Math.max(0, SERVER.last + 1);
+  const rHi = SERVER.last + SERVER.resync;
   const hit = await resyncCodes(state.keyBytes, c1, c2, SERVER.last, SERVER.resync);
+
   if (hit !== null) {
     SERVER.last = hit;
     state.counter = hit + 1;
-    log("SEND 2   counters " + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
-        "   ->   RESYNC: server now at " + hit, "ok");
+    log("SEND 2   #" + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
+        "   ->   PAIR FOUND at " + c + "," + (c + 1) +
+        "   server now at " + hit, "ok");
   } else {
-    log("SEND 2   counters " + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
-        "   ->   REFUSED  (no pair within " + SERVER.resync + ")", "bad");
+    log("SEND 2   #" + c + "," + (c + 1) + "   " + c1 + " + " + c2 +
+        "   ->   NO PAIR in [" + rLo + ", " + rHi + "]", "bad");
     state.counter = c + 2;
   }
   await refresh();
-};
+});
 
-$("swap").onclick = async () => {
-  const base = SERVER.last < 0 ? 0 : SERVER.last + 1;
-  state.counter = base + 40;
-  log("Device replaced - client now at counter " + state.counter, "info");
-  await refresh();
-};
-
-$("resetServer").onclick = async () => {
+$("resetServer").onclick = guard(async () => {
   SERVER.last = -1;
   state.counter = 0;
   events.length = 0;
   log("Server reset - nothing accepted yet.", "info");
   await refresh();
-};
+});
 
-/* ---------- window inputs ---------- */
+/* ---------- inputs ---------- */
 
-$("winVerify").addEventListener("change", refresh);
-$("winResync").addEventListener("change", refresh);
-
-/* ---------- toggles ---------- */
-
-function wireToggle(btn, panels) {
-  btn.onclick = () => {
-    const on = btn.getAttribute("aria-pressed") !== "true";
-    btn.setAttribute("aria-pressed", String(on));
-    panels.forEach((p) => { $(p).hidden = !on; });
-  };
-}
-wireToggle($("togTotp"), ["totpCard"]);
-wireToggle($("togLog"), ["logCard"]);
-wireToggle($("togResync"), ["resyncControls"]);
-
-/* ---------- key input ---------- */
+$("winVerify").addEventListener("change", guard(refresh));
+$("winResync").addEventListener("change", guard(refresh));
 
 let t = null;
 $("key").addEventListener("input", () => {
   clearTimeout(t);
-  t = setTimeout(refresh, 140);
+  t = setTimeout(guard(refresh), 140);
 });
+
+/* ---------- toggles ---------- */
+
+function wireToggle(btn, panel) {
+  btn.onclick = () => {
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    $(panel).hidden = !on;
+  };
+}
+wireToggle($("togTotp"), "totpCard");
+wireToggle($("togLog"), "logCard");
+
+/* ---------- errors ---------- */
+
+window.addEventListener("unhandledrejection", (e) => {
+  log("ERROR  " + (e.reason && e.reason.message ? e.reason.message : e.reason), "bad");
+});
+
+/* ---------- boot ---------- */
 
 renderLog();
 
-if (!crypto.subtle) {
-  document.querySelector(".note").innerHTML =
-    "<b>crypto.subtle is unavailable.</b> Open this page over http:// or https:// instead of file://.";
+if (!window.crypto || !crypto.subtle) {
+  const b = $("banner");
+  b.hidden = false;
+  b.textContent = "crypto.subtle is unavailable in this browser context, so no code can be " +
+    "computed. Open the file over http:// or https:// (or use Chrome, Edge or Firefox " +
+    "directly), not inside a chat app or a preview pane.";
+  $("sendPair").disabled = true;
 } else {
-  refresh();
-  setInterval(tickTotp, 250);
+  refresh().catch((e) => log("ERROR  " + e.message, "bad"));
+  setInterval(() => { tickTotp().catch(() => {}); }, 250);
 }
 </script>
 </body>

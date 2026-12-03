@@ -71,19 +71,26 @@ almost every real-world OTP bug."*
 
 ---
 
-## Act 3 - Two devices, no communication (1.5 min)
+## Act 3 - Drift, and the two-code repair (2 min)
 
 Switch to `demo/demo.html`.
 
-1. *"Two devices. Same secret. Neither has ever spoken to the other."*
-2. *"Both show 755 224 at counter 0. Identical, computed locally, no network."*
-3. Press **+** on Device A.
-   *"Now A is on counter 1 and B is still on 0. Same secret, different code - this is counter drift.
-   This is exactly what happens when you use the same account on two machines."*
-4. Press **Reset**, then point at the TOTP card.
-   *"Same key, but the counter is now the clock divided by 30. Watch it change on its own, no
-   button press. That is the only difference between HOTP and TOTP."*
-5. Point at the yellow box.
+1. *"The client holds a counter. The server remembers exactly one number: the last counter it
+   accepted. Nothing else is exchanged until login."*
+2. Press **Send two codes** while both are at 0.
+   *"The pair is found at 0 and 1, both are consumed, and the server now expects 2. Normal case."*
+3. Type `30` into the client's counter field, then press **Send two codes**.
+   *"The single code is rejected: 30 is outside [2, 11]. The client is 28 steps ahead - this is
+   what a reinstalled app looks like."*
+4. The same press continues: *"But the pair 026920 + 523596 is found at 30 and 31. Two consecutive
+   codes pin the position; one code never could. Both are consumed, so the server adopts 31 and
+   expects 32 next."*
+5. Point at the sync strip. *"Client 32, server 31, next expected 32 - back in sync, and the user
+   did nothing except press send twice."*
+6. Optional: set the verify window to `100` and repeat step 3.
+   *"Widen the window and the same single code is accepted. That is the trade-off: tolerance for
+   drift against resistance to guessing."*
+7. Point at the green note box.
    *"Nothing on this page decrypts anything. The server recomputes the hash and compares. There is
    no decryption step in an OTP system."*
 
