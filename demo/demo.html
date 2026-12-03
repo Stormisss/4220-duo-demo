@@ -179,7 +179,8 @@
     <section class="card">
       <h2>Server</h2>
       <div class="stats">
-        <div class="stat"><span class="k">last accepted</span><b id="srvLast">none</b></div>
+        <div class="stat"><span class="k">last accepted</span>
+          <input id="srvLastIn" type="number" min="0" max="999999" placeholder="none"></div>
         <div class="stat"><span class="k">next expected</span><b id="srvNext">0</b></div>
         <div class="stat"><span class="k">verify window</span>
           <input id="winVerify" type="number" min="1" max="9999" value="10"></div>
@@ -347,7 +348,8 @@ async function refresh() {
   $("rWin").textContent = SERVER.resync;
 
   const expected = SERVER.last + 1;
-  $("srvLast").textContent = SERVER.last < 0 ? "none" : SERVER.last;
+  const lastIn = $("srvLastIn");
+  if (document.activeElement !== lastIn) lastIn.value = SERVER.last < 0 ? "" : SERVER.last;
   $("srvNext").textContent = expected;
 
   const diff = state.counter - expected;
@@ -357,7 +359,11 @@ async function refresh() {
     expected + "</b>";
 
   let txt, ok = false;
-  if (diff === 0) { txt = "\u2713 in sync"; ok = true; }
+  if (SERVER.last < 0) {
+    txt = state.counter === 0
+      ? "\u00b7 nothing accepted yet"
+      : "\u00b7 server has no counter yet \u2014 send a pair";
+  } else if (diff === 0) { txt = "\u2713 in sync"; ok = true; }
   else if (diff > 0) { txt = "\u2717 client is " + diff + " ahead"; }
   else { txt = "\u2717 client is " + (-diff) + " behind"; }
   $("syncState").textContent = txt;
@@ -446,6 +452,12 @@ $("resetServer").onclick = guard(async () => {
 
 $("winVerify").addEventListener("change", guard(refresh));
 $("winResync").addEventListener("change", guard(refresh));
+
+$("srvLastIn").addEventListener("change", guard(async () => {
+  const raw = $("srvLastIn").value.trim();
+  SERVER.last = raw === "" ? -1 : clampInt(raw, 0, 999999, -1);
+  await refresh();
+}));
 
 let t = null;
 $("key").addEventListener("input", () => {
