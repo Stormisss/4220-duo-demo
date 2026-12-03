@@ -23,12 +23,13 @@
   }
   .wrap{max-width:1080px;margin:0 auto}
 
-  header h1{font:600 27px/1.2 Georgia,serif;margin:0 0 4px;color:var(--ink-deep);letter-spacing:-.01em}
+  header h1{font-family:inherit;font-weight:600;font-size:27px;line-height:1.2;
+    margin:0 0 4px;color:var(--ink-deep);letter-spacing:-.01em}
   header p{margin:0 0 20px;color:rgba(81,131,154,.9);font-size:14px}
 
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;
-    box-shadow:0 1px 2px rgba(49,102,120,.05)}
+  }
   .controls label{color:rgba(81,131,154,.9);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
   .controls input{
     background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
@@ -61,16 +62,15 @@
   .stepper li.done{background:var(--bg);border-color:var(--line);color:rgba(81,131,154,.6)}
   .stepper li.done b{color:rgba(81,131,154,.55)}
   .stepper li.now{background:var(--tint-mint);border-color:var(--mint);color:var(--ink-deep);
-    box-shadow:inset 0 0 0 1px var(--mint)}
+  }
   .stepper li.now b{color:var(--ink-deep);font-weight:700}
 
   .panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;
-    padding:20px 22px 18px;
-    box-shadow:0 1px 2px rgba(49,102,120,.05),0 12px 30px -24px rgba(49,102,120,.55)}
+    padding:20px 22px 18px}
   .panel-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px}
   .stepno{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(81,131,154,.8)}
   .stepno b{color:var(--ink-deep);font-size:15px}
-  .panel h2{margin:0;font:600 21px/1.2 Georgia,serif;color:var(--ink-deep)}
+  .panel h2{margin:0;font-family:inherit;font-weight:600;font-size:21px;line-height:1.2;color:var(--ink-deep)}
 
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
   @media(max-width:760px){.grid3{grid-template-columns:1fr}}
