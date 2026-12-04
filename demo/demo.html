@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#ffffff;
-    --ink:#51839A;
+    --ink:#3E6B84;
     --ink-deep:#316678;
     --mint:#77D1B8;
     --line:#D9E7ED;
@@ -24,7 +24,7 @@
   }
   .wrap{max-width:1020px;margin:0 auto}
   header h1{font-size:23px;margin:0 0 6px;color:var(--ink-deep);letter-spacing:-.01em;font-weight:650}
-  header p{margin:0 0 18px;color:rgba(81,131,154,.9)}
+  header p{margin:0 0 18px;color:rgba(62,107,132,.97)}
 
   .banner{
     margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--tint);
@@ -37,14 +37,14 @@
     background:var(--bg);border:1px solid var(--line);border-radius:12px;
     padding:11px 14px;margin-bottom:16px;
   }
-  .keybar label{color:rgba(81,131,154,.9);font-size:13px}
+  .keybar label{color:rgba(62,107,132,.97);font-size:13px}
   .keybar input{
     flex:1 1 340px;min-width:240px;background:var(--bg);color:var(--ink-deep);
     border:1px solid var(--line);border-radius:8px;padding:8px 10px;
     font-family:var(--mono);font-size:13px;
   }
   .keybar input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
-  .hint{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono)}
+  .hint{color:rgba(62,107,132,.89);font-size:12.5px;font-family:var(--mono)}
 
   /* ---------- the two boxes: identical rhythm ---------- */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
@@ -67,29 +67,30 @@
   .card-head h2{margin:0;padding:0;border:0}
   .mini{
     padding:4px 10px;font-size:12px;border-radius:7px;line-height:1.4;
-    color:rgba(81,131,154,.9);border-color:var(--line);
+    color:rgba(62,107,132,.97);border-color:var(--line);
   }
   .code{
     font-family:var(--mono);font-size:42px;letter-spacing:.06em;line-height:1.1;
-    margin:0 0 10px;color:var(--ink-deep);font-weight:600;min-height:50px;
+    margin:0 0 10px;color:var(--ink-deep);font-weight:700;min-height:50px;
   }
   .field{
     display:flex;align-items:center;gap:8px;margin-top:8px;
-    font-family:var(--mono);font-size:13px;color:rgba(81,131,154,.85);
+    font-family:var(--mono);font-size:13px;color:rgba(62,107,132,.93);
   }
   .field > span{min-width:104px}
   .field input{
     width:82px;background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
     border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:15px;text-align:center;
+    font-weight:700;color:var(--ink-deep);
   }
   .field input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
-  .cap{color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono);margin-top:10px;line-height:1.6}
+  .cap{color:rgba(62,107,132,.89);font-size:12.5px;font-family:var(--mono);margin-top:10px;line-height:1.6}
   .cap b{color:var(--ink-deep)}
 
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .row.bottom{margin-top:auto;padding-top:16px}
   button{
-    background:var(--bg);color:var(--ink-deep);border:1px solid rgba(81,131,154,.35);
+    background:var(--bg);color:var(--ink-deep);border:1px solid rgba(62,107,132,.50);
     border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer;
     font-family:inherit;transition:background .12s,border-color .12s,color .12s;
   }
@@ -98,14 +99,14 @@
   button.primary:hover{background:var(--ink);border-color:var(--ink)}
   button.step{min-width:36px;font-family:var(--mono)}
   button:disabled{opacity:.42;cursor:default}
-  button:disabled:hover{background:var(--bg);border-color:rgba(81,131,154,.35)}
+  button:disabled:hover{background:var(--bg);border-color:rgba(62,107,132,.50)}
 
   /* ---------- toolbar ---------- */
   .toolbar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
   .toolbar .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-    color:rgba(81,131,154,.7);margin-right:2px}
+    color:rgba(62,107,132,.82);margin-right:2px}
   .chip{
-    background:var(--bg);border:1px solid var(--line);color:rgba(81,131,154,.9);
+    background:var(--bg);border:1px solid var(--line);color:rgba(62,107,132,.97);
     border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;
   }
   .chip::before{content:"\25CB  "}
@@ -125,8 +126,8 @@
     border-left:3px solid var(--mint);font-weight:600}
   .srv-log .bad{color:var(--ink);background:#F2F7FA;padding:2px 8px;
     border-left:3px solid var(--ink)}
-  .srv-log .info{color:rgba(81,131,154,.85);padding:2px 8px;border-left:3px solid var(--line)}
-  .srv-log .idle{color:rgba(81,131,154,.65)}
+  .srv-log .info{color:rgba(62,107,132,.93);padding:2px 8px;border-left:3px solid var(--line)}
+  .srv-log .idle{color:rgba(62,107,132,.80)}
 
   .totp-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   .bar{height:6px;background:#E7F1F4;border-radius:99px;overflow:hidden;margin-top:12px}
@@ -136,7 +137,7 @@
     margin-top:20px;padding:13px 16px;border-left:3px solid var(--mint);
     background:var(--tint-mint);border-radius:0 10px 10px 0;color:var(--ink-deep);font-size:13.5px;
   }
-  .foot{margin-top:16px;color:rgba(81,131,154,.7);font-size:12.5px}
+  .foot{margin-top:16px;color:rgba(62,107,132,.82);font-size:12.5px}
 </style>
 </head>
 <body>

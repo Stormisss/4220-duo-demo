@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#ffffff;
-    --ink:#51839A;
+    --ink:#3E6B84;
     --ink-deep:#316678;
     --mint:#77D1B8;
     --line:#D9E7ED;
@@ -25,21 +25,21 @@
 
   header h1{font-family:inherit;font-weight:600;font-size:27px;line-height:1.2;
     margin:0 0 4px;color:var(--ink-deep);letter-spacing:-.01em}
-  header p{margin:0 0 20px;color:rgba(81,131,154,.9);font-size:14px}
+  header p{margin:0 0 20px;color:rgba(62,107,132,.97);font-size:14px}
 
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;
   }
-  .controls label{color:rgba(81,131,154,.9);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .controls label{color:rgba(62,107,132,.97);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
   .controls input{
     background:var(--bg);color:var(--ink-deep);border:1px solid var(--line);
-    border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:13px;
+    border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:13px;font-weight:700;
   }
   #key{flex:1 1 380px;min-width:240px}
   #counter{width:82px}
   .controls input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
   button{
-    background:var(--bg);color:var(--ink-deep);border:1px solid rgba(81,131,154,.35);
+    background:var(--bg);color:var(--ink-deep);border:1px solid rgba(62,107,132,.50);
     border-radius:8px;padding:8px 14px;font-size:13.5px;cursor:pointer;
     transition:background .12s,border-color .12s,color .12s;
   }
@@ -47,20 +47,20 @@
   button.primary{background:var(--ink-deep);border-color:var(--ink-deep);color:#fff}
   button.primary:hover{background:var(--ink);border-color:var(--ink)}
   button:disabled{opacity:.42;cursor:default}
-  button:disabled:hover{background:var(--bg);border-color:rgba(81,131,154,.35)}
-  #keynote{margin:8px 0 0;font-size:12.5px;color:rgba(81,131,154,.85);
+  button:disabled:hover{background:var(--bg);border-color:rgba(62,107,132,.50)}
+  #keynote{margin:8px 0 0;font-size:12.5px;color:rgba(62,107,132,.93);
     font-family:var(--mono);min-height:18px}
 
   .stepper{display:flex;gap:8px;list-style:none;padding:0;margin:20px 0 14px;flex-wrap:wrap}
   .stepper li{
     flex:1 1 0;min-width:96px;background:var(--bg);border:1px solid var(--line);
-    border-radius:9px;padding:7px 9px;font-size:11.5px;color:rgba(81,131,154,.85);
+    border-radius:9px;padding:7px 9px;font-size:11.5px;color:rgba(62,107,132,.93);
     letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:.15s;
   }
   .stepper li b{display:block;font-family:var(--mono);font-size:13px;margin-bottom:2px;
-    color:rgba(81,131,154,.75)}
-  .stepper li.done{background:var(--bg);border-color:var(--line);color:rgba(81,131,154,.6)}
-  .stepper li.done b{color:rgba(81,131,154,.55)}
+    color:rgba(62,107,132,.85)}
+  .stepper li.done{background:var(--bg);border-color:var(--line);color:rgba(62,107,132,.72)}
+  .stepper li.done b{color:rgba(62,107,132,.68)}
   .stepper li.now{background:var(--tint-mint);border-color:var(--mint);color:var(--ink-deep);
   }
   .stepper li.now b{color:var(--ink-deep);font-weight:700}
@@ -68,7 +68,7 @@
   .panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;
     padding:20px 22px 18px}
   .panel-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-  .stepno{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(81,131,154,.8)}
+  .stepno{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(62,107,132,.89)}
   .stepno b{color:var(--ink-deep);font-size:15px}
   .panel h2{margin:0;font-family:inherit;font-weight:600;font-size:21px;line-height:1.2;color:var(--ink-deep)}
 
@@ -76,17 +76,17 @@
   @media(max-width:760px){.grid3{grid-template-columns:1fr}}
   .cell{background:var(--tint);border:1px solid #E4EFF4;border-radius:10px;
     padding:12px 14px;min-height:104px}
-  .lbl{font-size:10.5px;letter-spacing:.12em;color:rgba(81,131,154,.85);
+  .lbl{font-size:10.5px;letter-spacing:.12em;color:rgba(62,107,132,.93);
     text-transform:uppercase;margin-bottom:7px}
-  .val{font-family:var(--mono);font-size:15px;line-height:1.55;word-break:break-all;color:var(--ink-deep)}
-  .val .dim{color:rgba(81,131,154,.7)}
+  .val{font-family:var(--mono);font-size:15px;line-height:1.55;word-break:break-all;color:var(--ink-deep);font-weight:600}
+  .val .dim{color:rgba(62,107,132,.82)}
   .val .hi{color:var(--ink-deep)}
   .val .warm{color:var(--ink-deep);font-weight:700}
   .cell.big .val{font-size:19px}
 
   .bits{font-family:var(--mono);font-size:13px;line-height:1.75;white-space:nowrap;
     color:var(--ink-deep)}
-  .bits .q{color:rgba(81,131,154,.7)}
+  .bits .q{color:rgba(62,107,132,.82)}
   .bits b{color:var(--ink-deep)}
 
   #extra:empty{display:none}
@@ -100,19 +100,19 @@
   }
   .byte.win{background:#D8F2E9;border-color:var(--mint);color:var(--ink-deep);font-weight:600}
   .byte.last{background:var(--ink-deep);border-color:var(--ink-deep);color:#fff;font-weight:600}
-  .strip-note{font-size:12px;color:rgba(81,131,154,.8);margin-top:8px;font-family:var(--mono)}
+  .strip-note{font-size:12px;color:rgba(62,107,132,.89);margin-top:8px;font-family:var(--mono)}
 
   .final{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
     background:var(--tint-mint);border:1px solid var(--mint);border-radius:12px;padding:16px 20px}
   .final .big{font-family:var(--mono);font-size:52px;letter-spacing:.16em;
     color:var(--ink-deep);line-height:1;font-weight:600}
-  .final .cap{font-size:12px;color:rgba(81,131,154,.9);letter-spacing:.08em;text-transform:uppercase}
+  .final .cap{font-size:12px;color:rgba(62,107,132,.97);letter-spacing:.08em;text-transform:uppercase}
 
   .rfc{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);
-    font-size:12.5px;color:rgba(81,131,154,.85);font-family:var(--mono)}
+    font-size:12.5px;color:rgba(62,107,132,.93);font-family:var(--mono)}
 
   .nav{display:flex;align-items:center;gap:12px;margin-top:16px}
-  #hint{flex:1;color:rgba(81,131,154,.8);font-size:12.5px;font-family:var(--mono)}
+  #hint{flex:1;color:rgba(62,107,132,.89);font-size:12.5px;font-family:var(--mono)}
   .err{color:var(--ink-deep);font-family:var(--mono);font-size:13px;font-weight:600}
 </style>
 </head>
